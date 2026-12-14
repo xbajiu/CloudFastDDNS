@@ -3,7 +3,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=cloudfastddns
-PKG_VERSION:=3.0.0
+PKG_VERSION:=3.0.1
 PKG_RELEASE:=1
 
 PKG_LICENSE:=MIT
@@ -26,7 +26,6 @@ ifeq ($(ARCH),arm)
 endif
 ifeq ($(ARCH),mipsel)
   CFD_ARCH:=mipsle
-  CFD_PKG_TAR:=cloudfastddns_openwrt_mipsle.tar.gz
 endif
 
 PREBUILT_BIN:=$(CURDIR)/prebuilt/cloudfastddns_$(CFD_ARCH)

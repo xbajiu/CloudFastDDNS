@@ -4,24 +4,13 @@ on:
   push:
     branches:
       - openwrt
-    tags:
-      - "openwrt-v*"
   pull_request:
     branches:
       - openwrt
   workflow_dispatch:
-    inputs:
-      create_release:
-        description: "Publish GitHub Release with IPK & APK packages"
-        type: boolean
-        default: true
-      release_tag:
-        description: "Release tag when publishing (e.g. openwrt-v3.0.0)"
-        type: string
-        default: "openwrt-v3.0.0"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   static-checks:
@@ -96,9 +85,6 @@ jobs:
           set -euo pipefail
           PKG_VER="$(sed -n 's/^PKG_VERSION:=//p' cloudfastddns/Makefile | head -n1)"
           VERSION="v${PKG_VER}"
-          if [[ "${{ github.ref }}" == refs/tags/openwrt-v* ]]; then
-            VERSION="${GITHUB_REF_NAME#openwrt-}"
-          fi
           COMMIT="$(git rev-parse --short HEAD)"
           BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
           LDFLAGS="-s -w -X main.Version=${VERSION} -X main.Commit=${COMMIT} -X main.BuildDate=${BUILD_DATE}"
@@ -133,32 +119,27 @@ jobs:
             grep -qx './usr/libexec/cloudfastddns-call' <<<"$core_files"
             grep -qx './etc/init.d/cloudfastddns' <<<"$core_files"
             grep -qx './etc/config/cloudfastddns' <<<"$core_files"
-            cp -v "$core_pkg" "out/ipk/"
+            cp -v "$core_pkg" "out/ipk/cloudfastddns_${{ matrix.package_arch }}.ipk"
 
             if [ "${{ matrix.build_luci }}" = "true" ]; then
+              test -z "$(find bin/packages -type f -name 'luci-i18n-cloudfastddns*')"
               luci_pkg="$(find bin/packages -type f -name 'luci-app-cloudfastddns_*.ipk' | head -n1)"
-              i18n_pkg="$(find bin/packages -type f -name 'luci-i18n-cloudfastddns-*.ipk' | head -n1)"
               test -n "$luci_pkg" && test -s "$luci_pkg"
-              test -n "$i18n_pkg" && test -s "$i18n_pkg"
               luci_files="$(tar -xzOf "$luci_pkg" ./data.tar.gz | tar -tzf -)"
               grep -qx './usr/share/luci/menu.d/luci-app-cloudfastddns.json' <<<"$luci_files"
               grep -qx './usr/share/rpcd/acl.d/luci-app-cloudfastddns.json' <<<"$luci_files"
+              grep -qx './usr/lib/lua/luci/i18n/cloudfastddns.zh-cn.lmo' <<<"$luci_files"
               grep -Eq '^\./www/luci-static/resources/view/cloudfastddns/config-[0-9_]+-[0-9]+\.js$' <<<"$luci_files"
-              cp -v "$luci_pkg" "$i18n_pkg" "out/ipk/"
+              cp -v "$luci_pkg" "out/ipk/luci-app-cloudfastddns.ipk"
             fi
           else
-            core_base="$(basename "$core_pkg")"
-            cp -v "$core_pkg" "out/apk/${core_base%.apk}_${{ matrix.package_arch }}.apk"
+            cp -v "$core_pkg" "out/apk/cloudfastddns_${{ matrix.package_arch }}.apk"
 
             if [ "${{ matrix.build_luci }}" = "true" ]; then
+              test -z "$(find bin/packages -type f -name 'luci-i18n-cloudfastddns*')"
               luci_pkg="$(find bin/packages -type f -name 'luci-app-cloudfastddns-*.apk' | head -n1)"
-              i18n_pkg="$(find bin/packages -type f -name 'luci-i18n-cloudfastddns-*.apk' | head -n1)"
               test -n "$luci_pkg" && test -s "$luci_pkg"
-              test -n "$i18n_pkg" && test -s "$i18n_pkg"
-              luci_base="$(basename "$luci_pkg")"
-              i18n_base="$(basename "$i18n_pkg")"
-              cp -v "$luci_pkg" "out/apk/${luci_base%.apk}_all.apk"
-              cp -v "$i18n_pkg" "out/apk/${i18n_base%.apk}_all.apk"
+              cp -v "$luci_pkg" "out/apk/luci-app-cloudfastddns.apk"
             fi
           fi
 
@@ -178,89 +159,33 @@ jobs:
     needs: build-sdk
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Resolve release tag
-        id: rel
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "${{ github.ref }}" == refs/tags/openwrt-v* ]]; then
-            TAG="${GITHUB_REF_NAME}"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.release_tag }}" ]; then
-            TAG="${{ inputs.release_tag }}"
-          else
-            PKG_VER="$(sed -n 's/^PKG_VERSION:=//p' cloudfastddns/Makefile | head -n1)"
-            TAG="openwrt-v${PKG_VER}"
-          fi
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-
       - name: Download all built OpenWrt packages
         uses: actions/download-artifact@v4
         with:
           pattern: openwrt-*
           path: collected
 
-      - name: Bundle IPK & APK packages and checksums
+      - name: Bundle IPK & APK packages
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p release-openwrt/ipk release-openwrt/apk
           find collected -type f -name '*.ipk' -exec cp -n '{}' release-openwrt/ipk/ ';'
           find collected -type f -name '*.apk' -exec cp -n '{}' release-openwrt/apk/ ';'
-          (cd release-openwrt && find ipk apk -type f | sort | xargs sha256sum > SHA256SUMS.txt)
           {
             echo "### OpenWrt IPK (24.10) & APK (25.12) Packages"
             echo ""
             echo "| 格式 | 文件名 | 大小 |"
             echo "| :--- | :--- | :--- |"
-            while read -r line; do
-              fname="${line#*  }"
-              fmt="${fname%%/*}"
-              size="$(stat -c '%s' "release-openwrt/$fname")"
-              echo "| \`$fmt\` | \`${fname#*/}\` | ${size} B |"
-            done < release-openwrt/SHA256SUMS.txt
+            find release-openwrt/ipk release-openwrt/apk -type f | sort | while read -r f; do
+              fmt="$(basename "$(dirname "$f")")"
+              size="$(stat -c '%s' "$f")"
+              echo "| \`$fmt\` | \`$(basename "$f")\` | ${size} B |"
+            done
           } >> "$GITHUB_STEP_SUMMARY"
-          cat release-openwrt/SHA256SUMS.txt
 
       - name: Upload combined OpenWrt IPK+APK bundle
         uses: actions/upload-artifact@v4
         with:
           name: cloudfastddns-openwrt-ipk-apk
           path: release-openwrt/**
-
-      - name: Publish GitHub Release
-        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.create_release)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.rel.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: CloudFastDDNS OpenWrt LuCI (${{ steps.rel.outputs.tag }})
-          generate_release_notes: true
-          body: |
-            ## CloudFastDDNS OpenWrt LuCI (${{ steps.rel.outputs.tag }})
-
-            纯 Go 单二进制 + 现代 JS LuCI 界面（`luci-app-cloudfastddns` + 中文语言包 `luci-i18n-cloudfastddns-zh-cn`），内置 `9909` Web 控制台；首次运行按路由器架构独立拉取 `cfst`（不包含在安装包中）。
-
-            ### 支持架构
-            - `x86_64`（软路由 / 虚拟机）
-            - `aarch64_generic`（R4S / N1 / 树莓派等）
-            - `aarch64_cortex-a53`（MT7981 / MT7986 / IPQ60xx 等）
-            - `arm_cortex-a7_neon-vfpv4`（ARMv7 32位，如 IPQ40xx）
-            - `mipsel_24kc`（MT7621 等 MIPS LE）
-
-            ### 安装方法
-            - **OpenWrt 24.10 及更早系统（`.ipk` / `opkg`）**：
-              ```sh
-              opkg update
-              opkg install /tmp/cloudfastddns_*.ipk /tmp/luci-app-cloudfastddns_*.ipk /tmp/luci-i18n-cloudfastddns-*.ipk
-              ```
-            - **OpenWrt 25.12+ 系统（`.apk` / `apk`）**：
-              ```sh
-              apk update
-              apk add --allow-untrusted /tmp/cloudfastddns-*.apk /tmp/luci-app-cloudfastddns-*.apk /tmp/luci-i18n-cloudfastddns-*.apk
-              ```
-          files: |
-            release-openwrt/ipk/*.ipk
-            release-openwrt/apk/*.apk
-            release-openwrt/SHA256SUMS.txt

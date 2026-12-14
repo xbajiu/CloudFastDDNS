@@ -4,7 +4,7 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/version.mk
 
 PKG_NAME:=luci-app-cloudfastddns
-PKG_VERSION:=3.0.0
+PKG_VERSION:=3.0.1
 PKG_RELEASE:=1
 CFD_ASSET_VERSION:=$(subst .,_,$(PKG_VERSION))-$(PKG_RELEASE)
 CFD_VIEW_NAME:=config-$(CFD_ASSET_VERSION)
@@ -32,6 +32,10 @@ Hooks/Prepare/Post += CloudFastPrepareFiles
 define Package/luci-app-cloudfastddns/postinst
 #!/bin/sh
 if [ -z "$${IPKG_INSTROOT}" ]; then
+	if [ -z "$$(uci -q get luci.languages.zh_cn)" ] && uci -q get luci.languages >/dev/null 2>&1; then
+		uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'
+		uci commit luci
+	fi
 	rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
 	rm -rf /tmp/luci-modulecache/
 	/etc/init.d/rpcd reload >/dev/null 2>&1 || true
@@ -39,31 +43,18 @@ fi
 exit 0
 endef
 
-# Keep the canonical catalog in po/zh_Hans while preserving compatibility
-# across both OpenWrt 24.10/25.12 luci.mk and older Lean/LEDE SDKs.
-override LUCI_LANGUAGES = $(if $(LUCI_LC_ALIAS.zh_Hans),zh_Hans)
+# Compile Simplified Chinese translations directly into luci-app-cloudfastddns
+# so only a single .ipk / .apk package is required per format.
+override LUCI_LANGUAGES:=
 
-override define Package/luci-i18n-cloudfastddns-zh-cn/postinst
-#!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] && exit 0
-defaults=/etc/uci-defaults/luci-i18n-cloudfastddns-zh-cn
-[ -f "$$defaults" ] || exit 0
-(. "$$defaults") && rm -f "$$defaults"
+define CloudFastCompileI18n
+	mkdir -p $(PKG_BUILD_DIR)/root$(LUCI_LIBRARYDIR)/i18n
+	po2lmo $(CURDIR)/po/zh_Hans/cloudfastddns.po \
+		$(PKG_BUILD_DIR)/root$(LUCI_LIBRARYDIR)/i18n/cloudfastddns.zh-cn.lmo
+	chmod 0644 $(PKG_BUILD_DIR)/root$(LUCI_LIBRARYDIR)/i18n/cloudfastddns.zh-cn.lmo
 endef
+Hooks/Compile/Post += CloudFastCompileI18n
 
 include $(TOPDIR)/feeds/luci/luci.mk
-
-ifeq ($(LUCI_LC_ALIAS.zh_Hans),)
-  $(eval $(call LuciTranslation,zh-cn))
-
-  define Package/luci-i18n-cloudfastddns-zh-cn/install
-	$(INSTALL_DIR) $(1)/etc/uci-defaults $(1)$(LUCI_LIBRARYDIR)/i18n
-	echo "uci set luci.languages.zh_cn='$(LUCI_LANG.zh-cn)'; uci commit luci" \
-		> $(1)/etc/uci-defaults/luci-i18n-cloudfastddns-zh-cn
-	po2lmo $(CURDIR)/po/zh_Hans/cloudfastddns.po $(1)$(LUCI_LIBRARYDIR)/i18n/cloudfastddns.zh-cn.lmo
-  endef
-
-  $(eval $(call BuildPackage,luci-i18n-cloudfastddns-zh-cn))
-endif
 
 # call BuildPackage - OpenWrt buildroot signature
