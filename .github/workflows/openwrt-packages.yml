@@ -14,7 +14,7 @@ on:
       create_release:
         description: "Publish GitHub Release with IPK & APK packages"
         type: boolean
-        default: false
+        default: true
       release_tag:
         description: "Release tag when publishing (e.g. openwrt-v3.0.0)"
         type: string
@@ -178,6 +178,23 @@ jobs:
     needs: build-sdk
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: rel
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.ref }}" == refs/tags/openwrt-v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.release_tag }}" ]; then
+            TAG="${{ inputs.release_tag }}"
+          else
+            PKG_VER="$(sed -n 's/^PKG_VERSION:=//p' cloudfastddns/Makefile | head -n1)"
+            TAG="openwrt-v${PKG_VER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
       - name: Download all built OpenWrt packages
         uses: actions/download-artifact@v4
         with:
@@ -213,12 +230,36 @@ jobs:
           path: release-openwrt/**
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/openwrt-v') || (github.event_name == 'workflow_dispatch' && inputs.create_release)
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.create_release)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/openwrt-v') && github.ref_name || inputs.release_tag }}
-          name: CloudFastDDNS OpenWrt LuCI (${{ startsWith(github.ref, 'refs/tags/openwrt-v') && github.ref_name || inputs.release_tag }})
+          tag_name: ${{ steps.rel.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: CloudFastDDNS OpenWrt LuCI (${{ steps.rel.outputs.tag }})
           generate_release_notes: true
+          body: |
+            ## CloudFastDDNS OpenWrt LuCI (${{ steps.rel.outputs.tag }})
+
+            纯 Go 单二进制 + 现代 JS LuCI 界面（`luci-app-cloudfastddns` + 中文语言包 `luci-i18n-cloudfastddns-zh-cn`），内置 `9909` Web 控制台；首次运行按路由器架构独立拉取 `cfst`（不包含在安装包中）。
+
+            ### 支持架构
+            - `x86_64`（软路由 / 虚拟机）
+            - `aarch64_generic`（R4S / N1 / 树莓派等）
+            - `aarch64_cortex-a53`（MT7981 / MT7986 / IPQ60xx 等）
+            - `arm_cortex-a7_neon-vfpv4`（ARMv7 32位，如 IPQ40xx）
+            - `mipsel_24kc`（MT7621 等 MIPS LE）
+
+            ### 安装方法
+            - **OpenWrt 24.10 及更早系统（`.ipk` / `opkg`）**：
+              ```sh
+              opkg update
+              opkg install /tmp/cloudfastddns_*.ipk /tmp/luci-app-cloudfastddns_*.ipk /tmp/luci-i18n-cloudfastddns-*.ipk
+              ```
+            - **OpenWrt 25.12+ 系统（`.apk` / `apk`）**：
+              ```sh
+              apk update
+              apk add --allow-untrusted /tmp/cloudfastddns-*.apk /tmp/luci-app-cloudfastddns-*.apk /tmp/luci-i18n-cloudfastddns-*.apk
+              ```
           files: |
             release-openwrt/ipk/*.ipk
             release-openwrt/apk/*.apk
