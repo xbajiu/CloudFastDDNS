@@ -1,0 +1,695 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Styled after the modern luci-app-lucky v3 layout while preserving the
+ * active LuCI theme's colors and light/dark mode. */
+.cfd-page {
+	--cfd-line: rgba(128, 128, 128, .24);
+	--cfd-soft: rgba(128, 128, 128, .07);
+	--cfd-accent: var(--primary, #3774bc);
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	max-width: 1440px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.cfd-page[data-layout="stacked"] {
+	max-width: 1040px;
+}
+
+.cfd-page .cfd-dashboard {
+	min-width: 0;
+}
+
+.cfd-page > .cbi-map-descr {
+	color: inherit;
+	line-height: 1.6;
+	opacity: .75;
+}
+
+.cfd-page .cfd-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin: 0 0 20px;
+	padding: 0 0 8px;
+	border-bottom: 1px solid var(--cfd-line);
+}
+
+.cfd-page .cfd-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	min-width: 0;
+}
+
+.cfd-page .cfd-toolbar-actions,
+.cfd-page .cfd-layout-control {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.cfd-page .cfd-toolbar-actions {
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin-left: auto;
+}
+
+.cfd-page .cfd-layout-control label {
+	margin: 0;
+	font-size: .92em;
+}
+
+.cfd-page .cfd-layout-control select {
+	box-sizing: border-box;
+	width: auto;
+	min-width: 6em;
+	max-width: 100%;
+	height: auto;
+	min-height: 38px;
+	margin: 0;
+	padding: 6px 10px;
+	font: inherit;
+	font-size: .94em;
+	line-height: 1.5;
+}
+
+.cfd-page .cfd-tabs [role="tab"] {
+	position: static;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 16px;
+	border: 0 !important;
+	border-bottom: 2px solid transparent !important;
+	border-radius: 4px 4px 0 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 500;
+	line-height: 1.5;
+	box-shadow: none;
+	text-shadow: none;
+	cursor: pointer;
+}
+
+.cfd-page .cfd-tabs [aria-selected="true"] {
+	border-bottom-color: var(--cfd-accent) !important;
+	background: var(--cfd-soft);
+	font-weight: 700;
+}
+
+.cfd-page .cfd-tabs [role="tab"]:hover {
+	background: var(--cfd-soft);
+}
+
+.cfd-page [role="tabpanel"][hidden] {
+	display: none !important;
+}
+
+.cfd-page .cfd-overview-layout,
+.cfd-page .cfd-rules-layout,
+.cfd-page .cfd-maintenance-layout {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 20px;
+}
+
+.cfd-page .cfd-panel {
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
+	margin: 0 0 20px;
+	padding: 22px;
+	border: 1px solid var(--cfd-line);
+	border-radius: 6px;
+}
+
+.cfd-page .cfd-overview-layout > .cfd-panel,
+.cfd-page .cfd-rules-layout > .cfd-panel,
+.cfd-page .cfd-maintenance-layout > .cfd-panel {
+	flex: 1 1 360px;
+	margin: 0;
+}
+
+.cfd-page .cfd-overview-layout > .cfd-service-panel {
+	flex: 1.4 1 460px;
+}
+
+.cfd-page .cfd-service-panel,
+.cfd-page .cfd-admin-panel,
+.cfd-page .cfd-rule-panel {
+	display: flex;
+	flex-direction: column;
+}
+
+.cfd-page[data-layout="stacked"] .cfd-overview-layout > .cfd-panel,
+.cfd-page[data-layout="stacked"] .cfd-rules-layout > .cfd-panel,
+.cfd-page[data-layout="stacked"] .cfd-maintenance-layout > .cfd-panel {
+	flex-basis: 100%;
+}
+
+.cfd-page .cfd-results-panel {
+	margin: 20px 0 0;
+}
+
+.cfd-page .cfd-maintenance-layout {
+	margin-bottom: 20px;
+}
+
+.cfd-page .cfd-panel-title {
+	margin: 0 0 20px;
+	padding: 0;
+	color: inherit;
+	font-size: 1.08em;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.cfd-page .cfd-panel-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin-bottom: 20px;
+}
+
+.cfd-page .cfd-panel-heading .cfd-panel-title {
+	margin: 0;
+}
+
+.cfd-page .cfd-stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px 28px;
+	padding: 16px;
+	border-radius: 4px;
+	background: var(--cfd-soft);
+}
+
+.cfd-page .cfd-stat,
+.cfd-page .cfd-panel-heading > *,
+.cfd-page .cfd-inline > * {
+	min-width: 0;
+	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
+}
+
+.cfd-page .cfd-label {
+	margin-bottom: 5px;
+	font-size: .92em;
+	line-height: 1.5;
+	opacity: .75;
+}
+
+.cfd-page .cfd-value {
+	font-weight: 600;
+	line-height: 1.6;
+	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
+}
+
+.cfd-page #cfd-running,
+.cfd-page #cfd-task-badge {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 20px;
+	background: var(--cfd-soft);
+	font-size: .9em;
+}
+
+.cfd-page #cfd-running.cfd-state-success,
+.cfd-page #cfd-task-badge.cfd-state-success {
+	color: #fff;
+	background: #237547;
+}
+
+.cfd-page #cfd-task-badge.cfd-state-active {
+	color: #fff;
+	background: var(--cfd-accent);
+}
+
+.cfd-page #cfd-running::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: currentColor;
+	vertical-align: middle;
+}
+
+.cfd-page .cfd-state-error,
+.cfd-page .cfd-state-warning {
+	border-left: 3px solid #c45142;
+	padding-left: 10px;
+}
+
+.cfd-page .cfd-state-warning {
+	border-color: #ba881a;
+}
+
+.cfd-page .cfd-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 20px 0 0;
+	padding: 0;
+}
+
+.cfd-page .cfd-service-actions {
+	padding-top: 16px;
+	border-top: 1px solid var(--cfd-line);
+}
+
+.cfd-page .cbi-button:not(.cbi-dropdown) {
+	box-sizing: border-box;
+	position: static;
+	float: none;
+	max-width: 100%;
+	height: auto;
+	min-height: 38px;
+	margin: 0;
+	padding: 8px 14px;
+	background-image: none !important;
+	border-radius: 4px;
+	font: inherit;
+	font-size: .94em;
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: normal;
+	text-align: center;
+	text-transform: none;
+	text-shadow: none;
+	vertical-align: middle;
+	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.cfd-page .cbi-button:not([class*="cbi-button-"]) {
+	border: 1px solid var(--cfd-line);
+	background: var(--cfd-soft);
+	color: inherit;
+	box-shadow: none;
+}
+
+.cfd-page .cbi-button:not([class*="cbi-button-"]):hover:not(:disabled) {
+	border-color: currentColor;
+}
+
+.cfd-page .cbi-button:disabled,
+.cfd-page .cbi-button[aria-disabled="true"] {
+	opacity: .5;
+	cursor: not-allowed;
+	box-shadow: none;
+	pointer-events: none;
+}
+
+.cfd-page .cbi-button.cfd-admin-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	align-self: flex-start;
+	min-width: 12em;
+	margin-top: 18px;
+	border: 1px solid var(--cfd-accent);
+	background-color: var(--cfd-accent);
+	color: #fff;
+	text-decoration: none;
+}
+
+.cfd-page #cfd-admin-address,
+.cfd-page [id^="cfd-rules-path-"] {
+	margin: 10px 0 0;
+	font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+	font-size: .9em;
+	font-weight: 400;
+	opacity: .75;
+	word-break: break-all;
+}
+
+.cfd-page #cfd-admin-address:empty,
+.cfd-page [id^="cfd-rules-path-"]:empty,
+.cfd-page .cfd-hint:empty {
+	display: none;
+}
+
+.cfd-page .cfd-settings {
+	margin-top: 22px;
+	padding-top: 18px;
+	border-top: 1px solid var(--cfd-line);
+}
+
+.cfd-page .cfd-admin-panel .cfd-settings {
+	margin-top: 20px;
+}
+
+.cfd-page .cfd-admin-panel .cfd-panel-intro {
+	margin: -10px 0 18px;
+}
+
+.cfd-page summary {
+	width: auto;
+	padding: 3px 0;
+	color: inherit;
+	font-weight: 600;
+	line-height: 1.6;
+	cursor: pointer;
+}
+
+.cfd-page .cfd-hint,
+.cfd-page .cfd-tab-description {
+	margin: 10px 0 0;
+	padding: 0;
+	font-size: .92em;
+	line-height: 1.7;
+	opacity: .75;
+	overflow-wrap: break-word;
+}
+
+.cfd-page .cfd-tab-description {
+	margin: 0 0 16px;
+}
+
+.cfd-page .cfd-inline {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px 10px;
+	padding: 14px 0;
+	border-bottom: 1px solid var(--cfd-line);
+}
+
+.cfd-page .cfd-inline > label {
+	grid-column: 1 / -1;
+}
+
+.cfd-page label {
+	display: block;
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: inherit;
+	font-weight: 500;
+	line-height: 1.6;
+	text-align: left;
+}
+
+.cfd-page .cfd-inline input[type="text"],
+.cfd-page .cfd-inline input[type="number"],
+.cfd-page .cfd-config input[type="text"],
+.cfd-page .cfd-config input[type="number"] {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	min-height: 38px;
+	padding: 8px 10px;
+	font: inherit;
+	line-height: 1.5;
+}
+
+.cfd-page .cfd-format-help {
+	margin-top: 12px;
+	font-size: .94em;
+}
+
+.cfd-page .cfd-format-help summary {
+	font-weight: 500;
+}
+
+.cfd-page .cfd-rule-panel > .cfd-hint {
+	margin-bottom: 18px;
+}
+
+.cfd-page .cfd-rule-description {
+	min-height: 3.4em;
+}
+
+.cfd-page .cfd-rule-panel .cfd-format-help {
+	margin-top: auto;
+	padding-top: 12px;
+}
+
+.cfd-page[data-layout="stacked"] .cfd-rule-description {
+	min-height: 0;
+}
+
+.cfd-page .cfd-rule-panel > label {
+	margin-top: 14px;
+}
+
+.cfd-page .cfd-file-name {
+	padding: 3px 7px;
+	border: 1px solid var(--cfd-line);
+	border-radius: 4px;
+	background: var(--cfd-soft);
+	color: inherit;
+	font-size: .88em;
+	line-height: 1.5;
+}
+
+.cfd-page .cfd-rules-text {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	margin: 8px 0 0;
+	padding: 12px;
+	border: 1px solid var(--cfd-line);
+	border-radius: 4px;
+	background: var(--cfd-soft);
+	color: inherit;
+	font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+	font-size: .94em;
+	line-height: 1.7;
+	resize: vertical;
+}
+
+.cfd-page .cfd-rules-text:disabled {
+	opacity: .6;
+}
+
+.cfd-page .cfd-log-text {
+	max-height: 30rem;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+.cfd-page .cfd-results-wrap {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.cfd-page .cfd-results-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: .94em;
+}
+
+.cfd-page .cfd-results-table th,
+.cfd-page .cfd-results-table td {
+	padding: 10px 12px;
+	text-align: left;
+	border-bottom: 1px solid var(--cfd-line);
+	white-space: nowrap;
+}
+
+.cfd-page .cfd-results-table th {
+	font-weight: 600;
+	opacity: .8;
+	background: var(--cfd-soft);
+}
+
+.cfd-page .cfd-results-ip {
+	font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+	font-weight: 600;
+}
+
+.cfd-page .cfd-copy-btn {
+	min-height: 30px !important;
+	padding: 4px 10px !important;
+	font-size: .85em !important;
+}
+
+.cfd-page .cfd-config .cbi-map,
+.cfd-page .cfd-config .cbi-section,
+.cfd-page .cfd-config .cbi-section-node {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.cfd-page .cfd-config-form {
+	margin-top: 12px;
+}
+
+.cfd-page .cfd-config .cbi-value {
+	display: block;
+	width: 100%;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--cfd-line);
+}
+
+.cfd-page .cfd-config .cbi-value-title {
+	display: block;
+	float: none;
+	width: auto;
+	margin: 0 0 6px;
+	padding: 0;
+	color: inherit;
+	text-align: left;
+	font-weight: 600;
+}
+
+.cfd-page .cfd-config .cbi-value-field {
+	display: block;
+	width: 100%;
+	max-width: 640px;
+	margin: 0;
+	padding: 0;
+}
+
+.cfd-page #cfd-config-actions .cbi-page-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 18px 0 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.cfd-page #cfd-config-actions .cbi-dropdown:not([open]) {
+	min-height: 38px;
+}
+
+.cfd-page .cfd-row-action {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px 20px;
+	padding: 14px 0;
+	border-bottom: 1px solid var(--cfd-line);
+}
+
+.cfd-page .cfd-row-action:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.cfd-page .cfd-row-copy {
+	flex: 1 1 220px;
+	min-width: 0;
+}
+
+.cfd-page .cfd-row-copy strong {
+	display: block;
+	margin-bottom: 4px;
+}
+
+.cfd-page .cfd-row-copy .cfd-hint {
+	margin-top: 0;
+}
+
+.cfd-page a:focus,
+.cfd-page button:focus,
+.cfd-page summary:focus,
+.cfd-page input:focus,
+.cfd-page select:focus,
+.cfd-page textarea:focus {
+	outline: 2px solid var(--cfd-accent);
+	outline-offset: 3px;
+}
+
+.cfd-page :focus:not(:focus-visible) {
+	outline: none;
+}
+
+.cfd-page .cfd-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+	.cfd-page .cfd-toolbar {
+		gap: 8px;
+		margin-bottom: 14px;
+	}
+	.cfd-page .cfd-tabs {
+		flex: 1 1 auto;
+	}
+	.cfd-page .cfd-tabs [role="tab"] {
+		min-height: 44px;
+		padding: 8px 10px;
+	}
+	.cfd-page .cfd-toolbar-actions {
+		flex: 0 0 auto;
+	}
+	.cfd-page .cfd-layout-control {
+		display: none;
+	}
+	.cfd-page .cfd-panel {
+		padding: 16px;
+	}
+	.cfd-page .cfd-overview-layout,
+	.cfd-page .cfd-rules-layout,
+	.cfd-page .cfd-maintenance-layout {
+		gap: 14px;
+	}
+	.cfd-page .cfd-stats {
+		grid-template-columns: 1fr;
+		gap: 14px;
+		padding: 12px;
+	}
+	.cfd-page .cbi-button:not(.cbi-dropdown),
+	.cfd-page #cfd-config-actions .cbi-dropdown:not([open]) {
+		min-height: 44px;
+	}
+	.cfd-page .cfd-admin-link {
+		width: 100% !important;
+	}
+	.cfd-page .cfd-rule-description {
+		min-height: 0;
+	}
+}
+
+@media (max-width: 380px) {
+	.cfd-page .cfd-panel {
+		padding: 14px;
+	}
+	.cfd-page .cfd-panel-heading {
+		gap: 8px;
+	}
+	.cfd-page .cfd-tabs [role="tab"] {
+		padding-right: 8px;
+		padding-left: 8px;
+	}
+}

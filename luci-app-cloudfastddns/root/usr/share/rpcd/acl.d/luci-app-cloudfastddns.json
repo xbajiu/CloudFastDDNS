@@ -1,0 +1,76 @@
+{
+  "luci-app-cloudfastddns": {
+    "description": "Grant access to the CloudFastDDNS LuCI management view",
+    "read": {
+      "file": {
+        "/usr/libexec/cloudfastddns-call overview": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call results": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call logs": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call ip-list-read ipv4": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call ip-list-read ipv6": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call config-read": [
+          "exec"
+        ]
+      },
+      "uci": [
+        "cloudfastddns"
+      ]
+    },
+    "write": {
+      "file": {
+        "/usr/libexec/cloudfastddns-call service start": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call service stop": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call service restart": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call set-port *": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call set-host *": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call task-start": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call task-stop": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call ip-list-save ipv4": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call ip-list-save ipv6": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call logs-clear": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call reinit-cfst": [
+          "exec"
+        ],
+        "/usr/libexec/cloudfastddns-call fix-core-perms": [
+          "exec"
+        ],
+        "/tmp/cloudfastddns-luci-edit.tmp": [
+          "write"
+        ]
+      },
+      "uci": [
+        "cloudfastddns"
+      ]
+    }
+  }
+}

@@ -1,0 +1,526 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+
+PROG=/usr/bin/cloudfastddns
+INIT=/etc/init.d/cloudfastddns
+UCI_CFG=cloudfastddns
+DEFAULT_HOST='0.0.0.0'
+DEFAULT_PORT=9909
+DEFAULT_DATA_DIR='/etc/cloudfastddns'
+TMP_EDIT_FILE='/tmp/cloudfastddns-luci-edit.tmp'
+
+. /usr/share/libubox/jshn.sh
+
+fail() {
+	echo "$1" >&2
+	exit "${2:-1}"
+}
+
+validate_data_dir() {
+	local value="$1" newline
+	newline='
+'
+	case "$value" in
+	*"$newline"* | //* | / | /proc | /proc/* | /sys | /sys/* | /dev | /dev/* | /run | /run/* | */../* | */.. | */./* | */.)
+		return 1
+		;;
+	/*) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+
+get_uci_section() {
+	local sec
+	sec="$(uci -q show "$UCI_CFG" | sed -n 's/^'"$UCI_CFG"'\.\([^.=]*\)=cloudfastddns$/\1/p' | sed -n '1p')"
+	if [ -n "$sec" ]; then
+		printf '%s\n' "$sec"
+	else
+		printf '@cloudfastddns[0]\n'
+	fi
+}
+
+get_opt() {
+	local key="$1" def="$2" val
+	val="$(uci -q get "${UCI_CFG}.@cloudfastddns[0].${key}")"
+	if [ -n "$val" ]; then
+		printf '%s\n' "$val"
+	else
+		printf '%s\n' "$def"
+	fi
+}
+
+get_data_dir() {
+	local val
+	val="$(get_opt data_dir "$DEFAULT_DATA_DIR")"
+	validate_data_dir "$val" || val="$DEFAULT_DATA_DIR"
+	printf '%s\n' "${val%/}"
+}
+
+get_port() {
+	local val
+	val="$(get_opt port "$DEFAULT_PORT")"
+	case "$val" in
+	*[!0-9]* | '') val="$DEFAULT_PORT" ;;
+	esac
+	if [ "$val" -lt 1 ] 2> /dev/null || [ "$val" -gt 65535 ] 2> /dev/null; then
+		val="$DEFAULT_PORT"
+	fi
+	printf '%s\n' "$val"
+}
+
+get_host() {
+	local val
+	val="$(get_opt host "$DEFAULT_HOST")"
+	[ -n "$val" ] || val="$DEFAULT_HOST"
+	printf '%s\n' "$val"
+}
+
+connect_host() {
+	local host="$1" bare
+	case "$host" in
+	'' | '0.0.0.0') printf '127.0.0.1\n' ;;
+	'::') printf '[::1]\n' ;;
+	*:* )
+		bare="${host#[}"
+		bare="${bare%]}"
+		printf '[%s]\n' "$bare"
+		;;
+	*) printf '%s\n' "$host" ;;
+	esac
+}
+
+is_running() {
+	if ubus -t 2 call service list '{"name":"cloudfastddns"}' 2> /dev/null |
+		jsonfilter -e '@.cloudfastddns.instances.*.running' 2> /dev/null | grep -qx true; then
+		return 0
+	fi
+	pidof cloudfastddns > /dev/null 2>&1
+}
+
+http_get() {
+	local url="$1"
+	if command -v uclient-fetch > /dev/null 2>&1; then
+		uclient-fetch -T 2 -q -O - "$url" 2> /dev/null
+	elif command -v curl > /dev/null 2>&1; then
+		curl -fsS --max-time 2 "$url" 2> /dev/null
+	elif command -v wget > /dev/null 2>&1; then
+		wget -T 2 -q -O - "$url" 2> /dev/null
+	else
+		return 1
+	fi
+}
+
+http_post() {
+	local url="$1"
+	if command -v uclient-fetch > /dev/null 2>&1; then
+		uclient-fetch -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" "$url" 2> /dev/null
+	elif command -v curl > /dev/null 2>&1; then
+		curl -fsS --max-time 3 -X POST -H "Content-Type: application/json" -d "{}" "$url" 2> /dev/null
+	elif command -v wget > /dev/null 2>&1; then
+		wget -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" "$url" 2> /dev/null
+	else
+		return 1
+	fi
+}
+
+read_bounded() {
+	local file="$1" max_bytes="${2:-65536}"
+	[ -f "$file" ] || return 1
+	head -c "$max_bytes" "$file" 2> /dev/null
+}
+
+cmd_overview() {
+	local core='missing' running=0 enabled host port data_dir logger arch version build_date
+	local cfst_ready=0 initialized=0 api_reachable=0 task_running=0 auto_run=0
+	local task_status='idle' phase='' timing='' next_run='' start_time='' end_time=''
+	local url api_json val chost
+
+	if [ -f "$PROG" ]; then
+		if [ -x "$PROG" ]; then
+			core='ready'
+		else
+			core='permissions'
+		fi
+	fi
+
+	is_running && running=1
+	case "$(get_opt enabled 1)" in
+	1 | true | on | yes) enabled=1 ;;
+	*) enabled=0 ;;
+	esac
+	case "$(get_opt logger 1)" in
+	1 | true | on | yes) logger=1 ;;
+	*) logger=0 ;;
+	esac
+
+	host="$(get_host)"
+	port="$(get_port)"
+	data_dir="$(get_data_dir)"
+
+	if [ -r /usr/share/cloudfastddns/arch ]; then
+		arch="$(sed -n '1p' /usr/share/cloudfastddns/arch)"
+	else
+		arch="$(uname -m)"
+	fi
+	if [ -r /usr/share/cloudfastddns/version ]; then
+		version="$(sed -n '1p' /usr/share/cloudfastddns/version)"
+	else
+		version='-'
+	fi
+	if [ -r /usr/share/cloudfastddns/build-date ]; then
+		build_date="$(sed -n '1p' /usr/share/cloudfastddns/build-date)"
+	else
+		build_date='-'
+	fi
+
+	[ -f "${data_dir}/.ran_before" ] && initialized=1
+	[ -x "${data_dir}/cf_ddns/cfst" ] && cfst_ready=1
+
+	if [ "$running" -eq 1 ]; then
+		chost="$(connect_host "$host")"
+		url="http://${chost}:${port}/api/status"
+		api_json="$(http_get "$url")" || api_json=''
+		if [ -n "$api_json" ] && [ "$(printf '%s' "$api_json" | jsonfilter -e '@.ok' 2> /dev/null)" = 'true' ]; then
+			api_reachable=1
+			val="$(printf '%s' "$api_json" | jsonfilter -e '@.data.running' 2> /dev/null)"
+			[ "$val" = 'true' ] && task_running=1
+			val="$(printf '%s' "$api_json" | jsonfilter -e '@.data.status' 2> /dev/null)"
+			[ -n "$val" ] && task_status="$val"
+			phase="$(printf '%s' "$api_json" | jsonfilter -e '@.data.phase' 2> /dev/null || true)"
+			val="$(printf '%s' "$api_json" | jsonfilter -e '@.data.version' 2> /dev/null)"
+			[ -n "$val" ] && version="$val"
+			val="$(printf '%s' "$api_json" | jsonfilter -e '@.data.cfst_ready' 2> /dev/null)"
+			case "$val" in
+			true) cfst_ready=1 ;;
+			false) cfst_ready=0 ;;
+			esac
+			val="$(printf '%s' "$api_json" | jsonfilter -e '@.data.initialized' 2> /dev/null)"
+			case "$val" in
+			true) initialized=1 ;;
+			false) initialized=0 ;;
+			esac
+			val="$(printf '%s' "$api_json" | jsonfilter -e '@.data.auto_run' 2> /dev/null)"
+			[ "$val" = 'true' ] && auto_run=1
+			timing="$(printf '%s' "$api_json" | jsonfilter -e '@.data.timing' 2> /dev/null || true)"
+			next_run="$(printf '%s' "$api_json" | jsonfilter -e '@.data.next_run' 2> /dev/null || true)"
+			start_time="$(printf '%s' "$api_json" | jsonfilter -e '@.data.start_time' 2> /dev/null || true)"
+			end_time="$(printf '%s' "$api_json" | jsonfilter -e '@.data.end_time' 2> /dev/null || true)"
+		fi
+	fi
+
+	json_init
+	json_add_boolean ok 1
+	json_add_string core "$core"
+	json_add_boolean running "$running"
+	json_add_boolean enabled "$enabled"
+	json_add_boolean logger "$logger"
+	json_add_string host "$host"
+	json_add_int port "$port"
+	json_add_string data_dir "$data_dir"
+	json_add_string arch "$arch"
+	json_add_string version "$version"
+	json_add_string build_date "$build_date"
+	json_add_boolean cfst_ready "$cfst_ready"
+	json_add_boolean initialized "$initialized"
+	json_add_boolean api_reachable "$api_reachable"
+	json_add_boolean task_running "$task_running"
+	json_add_string task_status "$task_status"
+	json_add_string phase "$phase"
+	json_add_boolean auto_run "$auto_run"
+	json_add_string timing "$timing"
+	json_add_string next_run "$next_run"
+	json_add_string start_time "$start_time"
+	json_add_string end_time "$end_time"
+	json_dump
+}
+
+cmd_results() {
+	local host port data_dir url api_json csv_file count
+	host="$(get_host)"
+	port="$(get_port)"
+	data_dir="$(get_data_dir)"
+
+	if is_running; then
+		url="http://$(connect_host "$host"):${port}/api/results"
+		api_json="$(http_get "$url")" || api_json=''
+		if [ -n "$api_json" ] && [ "$(printf '%s' "$api_json" | jsonfilter -e '@.ok' 2> /dev/null)" = 'true' ]; then
+			printf '%s\n' "$api_json"
+			return 0
+		fi
+	fi
+
+	csv_file="${data_dir}/result.csv"
+	[ -f "$csv_file" ] || csv_file="${data_dir}/cf_ddns/result.csv"
+	if [ ! -f "$csv_file" ]; then
+		printf '{"ok":true,"data":{"updated_at":null,"items":[]}}\n'
+		return 0
+	fi
+
+	json_init
+	json_add_boolean ok 1
+	json_add_object data
+	json_add_array items
+	count=0
+	while IFS=',' read -r ip sent recv loss latency speed colo _rest; do
+		[ -n "$ip" ] || continue
+		case "$ip" in
+		*IP* | *ip*)
+			[ "$count" -eq 0 ] && continue
+			;;
+		esac
+		count=$((count + 1))
+		json_add_object ''
+		json_add_int rank "$count"
+		json_add_string ip "$ip"
+		json_add_string sent "$sent"
+		json_add_string recv "$recv"
+		json_add_string loss "$loss"
+		json_add_string latency "$latency"
+		json_add_string speed "$speed"
+		json_add_string colo "$colo"
+		json_close_object
+		[ "$count" -ge 10 ] && break
+	done < "$csv_file"
+	json_close_array
+	json_close_object
+	json_dump
+}
+
+cmd_logs() {
+	local data_dir log_file run_log='' sys_log=''
+	data_dir="$(get_data_dir)"
+	log_file="${data_dir}/run.log"
+	if [ -f "$log_file" ]; then
+		run_log="$(tail -n 200 "$log_file" 2> /dev/null | tail -c 49152)"
+	fi
+	if command -v logread > /dev/null 2>&1; then
+		sys_log="$(logread -e cloudfastddns 2> /dev/null | tail -n 50 | tail -c 16384)"
+	fi
+	json_init
+	json_add_boolean ok 1
+	json_add_string log_path "$log_file"
+	json_add_string run_log "$run_log"
+	json_add_string sys_log "$sys_log"
+	json_dump
+}
+
+cmd_ip_list_read() {
+	local kind="$1" data_dir file content='' exists=0
+	data_dir="$(get_data_dir)"
+	case "$kind" in
+	ipv4) file="${data_dir}/cf_ddns/ip.txt" ;;
+	ipv6) file="${data_dir}/cf_ddns/ipv6.txt" ;;
+	*) fail "Unsupported IP list type" 2 ;;
+	esac
+	if [ -f "$file" ]; then
+		exists=1
+		content="$(read_bounded "$file" 65536 || true)"
+	fi
+	json_init
+	json_add_boolean ok 1
+	json_add_boolean exists "$exists"
+	json_add_string path "$file"
+	json_add_string content "$content"
+	json_dump
+}
+
+cmd_ip_list_save() {
+	local kind="$1" data_dir file dir size tmp
+	data_dir="$(get_data_dir)"
+	case "$kind" in
+	ipv4) file="${data_dir}/cf_ddns/ip.txt" ;;
+	ipv6) file="${data_dir}/cf_ddns/ipv6.txt" ;;
+	*) fail "Unsupported IP list type" 2 ;;
+	esac
+	[ -f "$TMP_EDIT_FILE" ] && [ ! -L "$TMP_EDIT_FILE" ] || fail "Temporary rule file missing" 1
+	size="$(wc -c < "$TMP_EDIT_FILE" 2> /dev/null || echo 999999)"
+	[ "$size" -le 65536 ] 2> /dev/null || {
+		rm -f "$TMP_EDIT_FILE"
+		fail "File exceeds 64 KiB limit" 1
+	}
+	dir="${data_dir}/cf_ddns"
+	mkdir -p "$dir" || fail "Unable to create directory $dir" 1
+	tmp="${file}.tmp.$$"
+	tr -d '\r' < "$TMP_EDIT_FILE" > "$tmp" || {
+		rm -f "$tmp" "$TMP_EDIT_FILE"
+		fail "Failed to stage rule file" 1
+	}
+	chmod 0644 "$tmp"
+	mv -f "$tmp" "$file" || {
+		rm -f "$tmp" "$TMP_EDIT_FILE"
+		fail "Failed to save rule file" 1
+	}
+	rm -f "$TMP_EDIT_FILE"
+	printf '{"ok":true}\n'
+}
+
+cmd_config_read() {
+	local data_dir file content='' exists=0
+	data_dir="$(get_data_dir)"
+	file="${data_dir}/config.conf"
+	if [ -f "$file" ]; then
+		exists=1
+		content="$(read_bounded "$file" 65536 || true)"
+	fi
+	json_init
+	json_add_boolean ok 1
+	json_add_boolean exists "$exists"
+	json_add_string path "$file"
+	json_add_string content "$content"
+	json_dump
+}
+
+cmd_service() {
+	local action="$1" enabled sec
+	case "$action" in
+	start | restart) enabled=1 ;;
+	stop) enabled=0 ;;
+	*) fail "Unsupported service action" 2 ;;
+	esac
+	sec="$(get_uci_section)"
+	uci -q set "${UCI_CFG}.${sec}.enabled=${enabled}" || fail "Unable to update UCI configuration" 1
+	uci commit "$UCI_CFG" || fail "Unable to commit UCI configuration" 1
+	"$INIT" "$action" > /dev/null 2>&1 || fail "Service action failed" 1
+	printf '{"ok":true}\n'
+}
+
+cmd_set_port() {
+	local port="$1" sec was_running=0
+	case "$port" in
+	*[!0-9]* | '') fail "Port must be an integer from 1 to 65535" 2 ;;
+	esac
+	[ "$port" -ge 1 ] 2> /dev/null && [ "$port" -le 65535 ] 2> /dev/null || fail "Port must be an integer from 1 to 65535" 2
+	is_running && was_running=1
+	sec="$(get_uci_section)"
+	uci -q set "${UCI_CFG}.${sec}.port=${port}" || fail "Unable to update port in UCI" 1
+	uci commit "$UCI_CFG" || fail "Unable to commit port in UCI" 1
+	if [ "$was_running" -eq 1 ]; then
+		"$INIT" restart > /dev/null 2>&1 || fail "Port saved, but failed to restart service" 1
+	fi
+	printf '{"ok":true}\n'
+}
+
+cmd_set_host() {
+	local host="$1" sec was_running=0
+	[ -n "$host" ] && [ "${#host}" -le 128 ] || fail "Invalid listen address" 2
+	case "$host" in
+	*[[:space:]]* | *[\;\|\&\<\>\$\`\'\"\\]*) fail "Invalid characters in listen address" 2 ;;
+	esac
+	is_running && was_running=1
+	sec="$(get_uci_section)"
+	uci -q set "${UCI_CFG}.${sec}.host=${host}" || fail "Unable to update host in UCI" 1
+	uci commit "$UCI_CFG" || fail "Unable to commit host in UCI" 1
+	if [ "$was_running" -eq 1 ]; then
+		"$INIT" restart > /dev/null 2>&1 || fail "Address saved, but failed to restart service" 1
+	fi
+	printf '{"ok":true}\n'
+}
+
+cmd_task() {
+	local op="$1" host port url resp
+	is_running || fail "CloudFastDDNS service is stopped" 1
+	host="$(get_host)"
+	port="$(get_port)"
+	url="http://$(connect_host "$host"):${port}/api/${op}"
+	resp="$(http_post "$url")" || fail "Unable to reach CloudFastDDNS Web API on port ${port}" 1
+	printf '%s\n' "$resp"
+}
+
+cmd_logs_clear() {
+	local host port data_dir
+	host="$(get_host)"
+	port="$(get_port)"
+	data_dir="$(get_data_dir)"
+	if is_running; then
+		http_post "http://$(connect_host "$host"):${port}/api/logs/clear" > /dev/null 2>&1 || true
+	fi
+	if [ -f "${data_dir}/run.log" ]; then
+		: > "${data_dir}/run.log"
+	fi
+	printf '{"ok":true}\n'
+}
+
+cmd_reinit_cfst() {
+	local host port data_dir was_running=0
+	host="$(get_host)"
+	port="$(get_port)"
+	data_dir="$(get_data_dir)"
+	if is_running; then
+		was_running=1
+		http_post "http://$(connect_host "$host"):${port}/api/stop" > /dev/null 2>&1 || true
+		"$INIT" stop > /dev/null 2>&1 || true
+	fi
+	rm -f "${data_dir}/.ran_before" "${data_dir}/cf_ddns/cfst"
+	if [ "$was_running" -eq 1 ]; then
+		"$INIT" start > /dev/null 2>&1 || fail "Cleared cfst marker, but failed to start service" 1
+	fi
+	printf '{"ok":true}\n'
+}
+
+cmd_fix_perms() {
+	[ -f "$PROG" ] && [ ! -L "$PROG" ] || fail "CloudFastDDNS executable is missing" 1
+	chmod 0755 "$PROG" || fail "Failed to set execution permissions" 1
+	printf '{"ok":true}\n'
+}
+
+case "$1" in
+overview)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call overview" 2
+	cmd_overview
+	;;
+results)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call results" 2
+	cmd_results
+	;;
+logs)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call logs" 2
+	cmd_logs
+	;;
+ip-list-read)
+	[ "$#" -eq 2 ] || fail "Usage: cloudfastddns-call ip-list-read ipv4|ipv6" 2
+	cmd_ip_list_read "$2"
+	;;
+ip-list-save)
+	[ "$#" -eq 2 ] || fail "Usage: cloudfastddns-call ip-list-save ipv4|ipv6" 2
+	cmd_ip_list_save "$2"
+	;;
+config-read)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call config-read" 2
+	cmd_config_read
+	;;
+service)
+	[ "$#" -eq 2 ] || fail "Usage: cloudfastddns-call service start|stop|restart" 2
+	cmd_service "$2"
+	;;
+set-port)
+	[ "$#" -eq 2 ] || fail "Usage: cloudfastddns-call set-port PORT" 2
+	cmd_set_port "$2"
+	;;
+set-host)
+	[ "$#" -eq 2 ] || fail "Usage: cloudfastddns-call set-host HOST" 2
+	cmd_set_host "$2"
+	;;
+task-start)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call task-start" 2
+	cmd_task start
+	;;
+task-stop)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call task-stop" 2
+	cmd_task stop
+	;;
+logs-clear)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call logs-clear" 2
+	cmd_logs_clear
+	;;
+reinit-cfst)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call reinit-cfst" 2
+	cmd_reinit_cfst
+	;;
+fix-core-perms)
+	[ "$#" -eq 1 ] || fail "Usage: cloudfastddns-call fix-core-perms" 2
+	cmd_fix_perms
+	;;
+*)
+	fail "Unsupported CloudFastDDNS operation" 2
+	;;
+esac

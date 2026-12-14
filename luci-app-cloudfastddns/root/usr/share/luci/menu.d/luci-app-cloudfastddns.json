@@ -1,0 +1,14 @@
+{
+	"admin/services/cloudfastddns": {
+		"title": "CloudFastDDNS",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "cloudfastddns/config"
+		},
+		"depends": {
+			"acl": [ "luci-app-cloudfastddns" ],
+			"uci": { "cloudfastddns": true }
+		}
+	}
+}

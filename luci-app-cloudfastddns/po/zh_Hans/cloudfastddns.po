@@ -1,0 +1,395 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "CloudFastDDNS"
+msgstr "CloudFastDDNS"
+
+msgid "Cloudflare SpeedTest automatic DDNS service and Web console"
+msgstr "Cloudflare 优选 IP 自动 DDNS 服务与内置 Web 控制台"
+
+msgid "CloudFastDDNS sections"
+msgstr "CloudFastDDNS 功能分区"
+
+msgid "Layout"
+msgstr "布局"
+
+msgid "Side by side"
+msgstr "并排"
+
+msgid "Vertical"
+msgstr "垂直"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Refreshing…"
+msgstr "刷新中…"
+
+msgid "Collecting data…"
+msgstr "正在获取数据…"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "IP lists"
+msgstr "IP 段规则"
+
+msgid "Maintenance & Logs"
+msgstr "维护与日志"
+
+msgid "Service overview"
+msgstr "服务概览"
+
+msgid "Running status"
+msgstr "运行状态"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Installation status"
+msgstr "安装状态"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Execution permission missing"
+msgstr "缺少执行权限"
+
+msgid "Core missing"
+msgstr "核心缺失"
+
+msgid "Unable to inspect core."
+msgstr "无法检测核心状态。"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Package architecture"
+msgstr "软件包架构"
+
+msgid "cfst core"
+msgstr "cfst 测速组件"
+
+msgid "Ready"
+msgstr "已就绪"
+
+msgid "Will download on first run"
+msgstr "将在首次运行中自动拉取"
+
+msgid "Not downloaded yet"
+msgstr "尚未下载"
+
+msgid "Task phase"
+msgstr "任务状态"
+
+msgid "Service stopped"
+msgstr "服务未启动"
+
+msgid "Idle"
+msgstr "空闲待命"
+
+msgid "Starting Web console…"
+msgstr "正在启动 Web 控制台…"
+
+msgid "Cron schedule"
+msgstr "定时调度"
+
+msgid "Enabled (%s)"
+msgstr "已开启 (%s)"
+
+msgid "Next: %s"
+msgstr "下次: %s"
+
+msgid "Manual mode (cron disabled in config.conf)"
+msgstr "手动模式（未开启自动定时）"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Run speedtest now"
+msgstr "立即执行优选"
+
+msgid "Stop task"
+msgstr "终止当前任务"
+
+msgid "Are you sure you want to perform this service action?"
+msgstr "确定要执行此服务操作吗？"
+
+msgid "CloudFastDDNS service state updated."
+msgstr "CloudFastDDNS 服务状态已更新。"
+
+msgid "Speedtest task started."
+msgstr "优选任务已开始运行。"
+
+msgid "Stop signal sent to speedtest task."
+msgstr "已发送终止测速任务信号。"
+
+msgid "Web console"
+msgstr "Web 控制台"
+
+msgid "Open the built-in Web console to configure Cloudflare API credentials, DDNS hostnames, Hosts sync, cfst parameters, and notifications."
+msgstr "打开内置 Web 控制台以完整配置 Cloudflare API 凭据、DDNS 域名、Hosts 同步、cfst 测速参数及消息推送。"
+
+msgid "Listen address"
+msgstr "监听地址"
+
+msgid "Data directory"
+msgstr "数据目录"
+
+msgid "Open Web console"
+msgstr "打开 Web 控制台"
+
+msgid "Available when the service is running"
+msgstr "服务运行后可访问"
+
+msgid "Access settings"
+msgstr "访问设置"
+
+msgid "Saving the port or listen address automatically restarts CloudFastDDNS if it is currently running."
+msgstr "保存端口或监听地址后，若服务正在运行将自动重启以生效。"
+
+msgid "Web console port"
+msgstr "Web 控制台端口"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Enter a port from 1 to 65535."
+msgstr "请输入 1 到 65535 之间的端口。"
+
+msgid "Web console port saved."
+msgstr "Web 控制台端口已保存。"
+
+msgid "Enter a valid listen address such as 0.0.0.0 or 127.0.0.1."
+msgstr "请输入有效的监听地址（例如 0.0.0.0 或 127.0.0.1）。"
+
+msgid "Listen address saved."
+msgstr "监听地址已保存。"
+
+msgid "Latest speedtest results"
+msgstr "最新优选测速结果"
+
+msgid "Last updated: %s"
+msgstr "最近更新: %s"
+
+msgid "Top optimized Cloudflare IPs from the latest speedtest."
+msgstr "展示最近一次测速排名靠前的 Cloudflare 优选 IP。"
+
+msgid "No speedtest results yet. Click Run speedtest now or configure your Cloudflare parameters in the Web console."
+msgstr "暂无测速结果。可点击「立即执行优选」或进入 Web 控制台完成 Cloudflare 参数配置后启动测速。"
+
+msgid "IP address"
+msgstr "优选 IP"
+
+msgid "Loss"
+msgstr "丢包率"
+
+msgid "Latency (ms)"
+msgstr "平均延迟 (ms)"
+
+msgid "Speed (MB/s)"
+msgstr "下载速度 (MB/s)"
+
+msgid "Colo"
+msgstr "数据中心"
+
+msgid "Action"
+msgstr "操作"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Copied IP: %s"
+msgstr "已复制 IP：%s"
+
+msgid "Copy failed. Please copy it manually."
+msgstr "复制失败，请手动选中复制。"
+
+msgid "Customize the IPv4 and IPv6 CIDR ranges tested by cfst. Files are stored in the configured data directory (limit 64 KiB)."
+msgstr "自定义 cfst 测速使用的 IPv4 与 IPv6 CIDR 网段列表，保存在数据目录下（单文件限制 64 KiB）。"
+
+msgid "IPv4 CIDR list"
+msgstr "IPv4 网段列表"
+
+msgid "IPv4 Cloudflare subnets used when IP_ADDR is ipv4 or all."
+msgstr "当 IP_ADDR 设为 ipv4 或 all 时使用的 Cloudflare IPv4 网段。"
+
+msgid "One CIDR range per line, e.g. 173.245.48.0/20 or 104.16.0.0/13. Leave lines clean without comments unless supported by cfst."
+msgstr "每行填写一个 CIDR 网段，例如 173.245.48.0/20 或 104.16.0.0/13。"
+
+msgid "IPv6 CIDR list"
+msgstr "IPv6 网段列表"
+
+msgid "IPv6 Cloudflare subnets used when IP_ADDR is ipv6 or all."
+msgstr "当 IP_ADDR 设为 ipv6 或 all 时使用的 Cloudflare IPv6 网段。"
+
+msgid "One IPv6 CIDR range per line, e.g. 2400:cb00::/32 or 2606:4700::/32. Make sure router IPv6 connectivity is available before enabling IPv6 testing."
+msgstr "每行填写一个 IPv6 CIDR 网段，例如 2400:cb00::/32。启用 IPv6 测速前请确认路由器具备可用的 IPv6 链路。"
+
+msgid "File contents"
+msgstr "文件内容"
+
+msgid "Save file"
+msgstr "保存文件"
+
+msgid "Load / Reload"
+msgstr "加载 / 重新读取"
+
+msgid "Format and behavior"
+msgstr "格式与生效说明"
+
+msgid "Discard unsaved IP list changes and reload?"
+msgstr "放弃尚未保存的 IP 段更改并重新加载吗？"
+
+msgid "IP list exceeds the 64 KiB size limit."
+msgstr "IP 段文件大小超过 64 KiB 限制。"
+
+msgid "Saved. The updated IP list applies to the next speedtest run."
+msgstr "已保存，修改将在下次执行测速时生效。"
+
+msgid "IP list saved."
+msgstr "IP 段文件已保存。"
+
+msgid "Unable to read IP list file."
+msgstr "无法读取 IP 段文件。"
+
+msgid "Loaded from data directory."
+msgstr "已从当前数据目录加载。"
+
+msgid "File not initialized yet. Start the service once or edit and save below."
+msgstr "文件尚未初始化。请先启动一次服务生成默认文件，或在下方编辑后直接保存。"
+
+msgid "Service & directory settings"
+msgstr "服务与目录设置"
+
+msgid "Configure procd startup flags and data storage directory through UCI."
+msgstr "通过 UCI 配置 OpenWrt procd 服务自启参数及数据存储目录。"
+
+msgid "Enable service"
+msgstr "启用服务"
+
+msgid "Forward stdout to system log"
+msgstr "记录标准输出到系统日志"
+
+msgid "The data directory must be a safe absolute path."
+msgstr "数据目录必须是有效的绝对路径。"
+
+msgid "This data directory is not allowed."
+msgstr "不允许使用该目录作为数据目录。"
+
+msgid "Core & configuration maintenance"
+msgstr "核心与配置维护"
+
+msgid "Core file status"
+msgstr "主程序状态"
+
+msgid "Repair execution permissions"
+msgstr "修复执行权限"
+
+msgid "Restores executable permissions on /usr/bin/cloudfastddns if missing."
+msgstr "当 /usr/bin/cloudfastddns 缺少可执行权限时一键恢复。"
+
+msgid "Core execution permissions repaired."
+msgstr "主程序执行权限已修复。"
+
+msgid "cfst speedtest core"
+msgstr "cfst 测速核心"
+
+msgid "Checking status…"
+msgstr "正在检查状态…"
+
+msgid "Downloaded independently into %s/cf_ddns/cfst."
+msgstr "已独立下载并保存于 %s/cf_ddns/cfst。"
+
+msgid "Not downloaded yet. CloudFastDDNS downloads cfst automatically on first start or speedtest."
+msgstr "尚未下载。CloudFastDDNS 将在首次启动或执行优选时按当前架构独立下载。"
+
+msgid "Re-download cfst"
+msgstr "重新拉取 cfst"
+
+msgid "Remove the cached cfst binary so CloudFastDDNS re-downloads the latest release for this router?"
+msgstr "确定清除已缓存的 cfst 二进制并重新按当前架构下载最新版吗？"
+
+msgid "Cleared cfst cache. The core will re-download cfst cleanly."
+msgstr "已清除 cfst 缓存，程序将自动重新拉取。"
+
+msgid "Configuration backup"
+msgstr "配置备份"
+
+msgid "Download config.conf (including Cloudflare credentials and custom settings) from the router."
+msgstr "从路由器导出当前 config.conf（包含 Cloudflare 凭据及全部偏好参数）。"
+
+msgid "Download config.conf"
+msgstr "下载 config.conf"
+
+msgid "config.conf does not exist yet. Start the service once to generate defaults."
+msgstr "config.conf 尚未生成，请先启动一次服务。"
+
+msgid "Configuration backup downloaded."
+msgstr "配置文件备份已下载。"
+
+msgid "Run logs & diagnostics"
+msgstr "运行日志与诊断"
+
+msgid "Refresh logs"
+msgstr "刷新日志"
+
+msgid "Copy logs"
+msgstr "复制日志"
+
+msgid "Clear run log"
+msgstr "清空运行日志"
+
+msgid "Clear run.log in the data directory?"
+msgstr "确定清空数据目录中的 run.log 运行日志吗？"
+
+msgid "Run log cleared."
+msgstr "运行日志已清空。"
+
+msgid "Open this tab or click Refresh logs to load recent entries."
+msgstr "切换至此页或点击「刷新日志」以查看最近日志。"
+
+msgid "Reading recent logs…"
+msgstr "正在读取近期日志…"
+
+msgid "Task run log"
+msgstr "任务运行日志"
+
+msgid "(Empty)"
+msgstr "（暂无内容）"
+
+msgid "OpenWrt system log (cloudfastddns)"
+msgstr "OpenWrt 系统日志 (cloudfastddns)"
+
+msgid "(No matching syslog entries)"
+msgstr "（暂无相关系统日志）"
+
+msgid "Unable to read logs."
+msgstr "无法读取日志。"
+
+msgid "Last read: %s"
+msgstr "最近读取: %s"
+
+msgid "Logs copied."
+msgstr "日志已复制。"
+
+msgid "Invalid response from %s."
+msgstr "%s 返回了无效数据格式。"
+
+msgid "Command failed (exit code %s)."
+msgstr "命令执行失败（退出码 %s）。"
+
+msgid "The operation failed."
+msgstr "操作失败。"
+
+msgid "Unable to load CloudFastDDNS status."
+msgstr "无法加载 CloudFastDDNS 运行状态。"

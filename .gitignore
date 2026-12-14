@@ -1,6 +1,7 @@
 dist/
 bin/
-/cloudfastddns
+logs/
+cloudfastddns/prebuilt/
 /cloudfastddns.exe
 *.log
 .DS_Store

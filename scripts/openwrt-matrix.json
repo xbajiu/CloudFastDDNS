@@ -1,0 +1,52 @@
+{
+  "sdk_versions": {
+    "ipk": "24.10.8",
+    "apk": "25.12.5"
+  },
+  "targets": [
+    {
+      "package_arch": "x86_64",
+      "description": "x86_64 软路由 / 虚拟机",
+      "goarch": "amd64",
+      "go_extra": "",
+      "arm_variant": "",
+      "cfd_arch": "amd64",
+      "build_luci": true
+    },
+    {
+      "package_arch": "aarch64_generic",
+      "description": "ARM64 通用设备 (R4S / N1 / 树莓派等)",
+      "goarch": "arm64",
+      "go_extra": "",
+      "arm_variant": "",
+      "cfd_arch": "arm64",
+      "build_luci": false
+    },
+    {
+      "package_arch": "aarch64_cortex-a53",
+      "description": "ARM64 Cortex-A53 (MT7981 / MT7986 / IPQ60xx 等)",
+      "goarch": "arm64",
+      "go_extra": "",
+      "arm_variant": "",
+      "cfd_arch": "arm64",
+      "build_luci": false
+    },
+    {
+      "package_arch": "arm_cortex-a7_neon-vfpv4",
+      "description": "ARMv7 32位 (IPQ40xx / 树莓派2 等)",
+      "goarch": "arm",
+      "go_extra": "GOARM=7",
+      "arm_variant": "armv7",
+      "cfd_arch": "armv7",
+      "build_luci": false
+    },
+    {
+      "package_arch": "mipsel_24kc",
+      "description": "MIPS LE 24Kc (MT7621 / Newifi D2 / K2P 等)",
+      "goarch": "mipsle",
+      "go_extra": "GOMIPS=softfloat",
+      "cfd_arch": "mipsle",
+      "build_luci": false
+    }
+  ]
+}

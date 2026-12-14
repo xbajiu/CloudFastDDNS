@@ -1,0 +1,225 @@
+name: Build OpenWrt IPK & APK Packages
+
+on:
+  push:
+    branches:
+      - openwrt
+    tags:
+      - "openwrt-v*"
+  pull_request:
+    branches:
+      - openwrt
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish GitHub Release with IPK & APK packages"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag when publishing (e.g. openwrt-v3.0.0)"
+        type: string
+        default: "openwrt-v3.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Run Go vet and unit tests
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+
+      - name: Install OpenWrt lint tools
+        run: sudo apt-get update && sudo apt-get install -y gettext
+
+      - name: Validate OpenWrt & LuCI sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          go install mvdan.cc/sh/v3/cmd/shfmt@v3.11.0
+          "$(go env GOPATH)/bin/shfmt" -d -sr -s cloudfastddns/files/cloudfastddns.init
+          sh -n cloudfastddns/files/cloudfastddns.init
+          sh -n cloudfastddns/files/cloudfastddns-call
+          sh -n packaging/openwrt/cloudfastddns.init
+          sh -n packaging/openwrt/install-openwrt.sh
+          bash -n scripts/build-openwrt-sdk.sh
+          node -e "const fs=require('fs'); for (const f of process.argv.slice(1)) JSON.parse(fs.readFileSync(f, 'utf8'));" \
+            luci-app-cloudfastddns/root/usr/share/luci/menu.d/luci-app-cloudfastddns.json \
+            luci-app-cloudfastddns/root/usr/share/rpcd/acl.d/luci-app-cloudfastddns.json \
+            scripts/openwrt-matrix.json
+          node -e "new Function(require('fs').readFileSync(process.argv[1], 'utf8'));" \
+            luci-app-cloudfastddns/htdocs/luci-static/resources/view/cloudfastddns/config.js
+          msgfmt --check --check-compatibility -o /dev/null luci-app-cloudfastddns/po/zh_Hans/cloudfastddns.po
+          python3 scripts/check-po.py
+
+  build-sdk:
+    needs: static-checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # IPK (OpenWrt 24.10.8 / opkg)
+          - { format: "ipk", sdk_version: "24.10.8", package_arch: "x86_64", goarch: "amd64", go_extra: "", arm_variant: "", cfd_arch: "amd64", build_luci: true }
+          - { format: "ipk", sdk_version: "24.10.8", package_arch: "aarch64_generic", goarch: "arm64", go_extra: "", arm_variant: "", cfd_arch: "arm64", build_luci: false }
+          - { format: "ipk", sdk_version: "24.10.8", package_arch: "aarch64_cortex-a53", goarch: "arm64", go_extra: "", arm_variant: "", cfd_arch: "arm64", build_luci: false }
+          - { format: "ipk", sdk_version: "24.10.8", package_arch: "arm_cortex-a7_neon-vfpv4", goarch: "arm", go_extra: "GOARM=7", arm_variant: "armv7", cfd_arch: "armv7", build_luci: false }
+          - { format: "ipk", sdk_version: "24.10.8", package_arch: "mipsel_24kc", goarch: "mipsle", go_extra: "GOMIPS=softfloat", arm_variant: "", cfd_arch: "mipsle", build_luci: false }
+          # APK (OpenWrt 25.12.5 / apk-tools v3)
+          - { format: "apk", sdk_version: "25.12.5", package_arch: "x86_64", goarch: "amd64", go_extra: "", arm_variant: "", cfd_arch: "amd64", build_luci: true }
+          - { format: "apk", sdk_version: "25.12.5", package_arch: "aarch64_generic", goarch: "arm64", go_extra: "", arm_variant: "", cfd_arch: "arm64", build_luci: false }
+          - { format: "apk", sdk_version: "25.12.5", package_arch: "aarch64_cortex-a53", goarch: "arm64", go_extra: "", arm_variant: "", cfd_arch: "arm64", build_luci: false }
+          - { format: "apk", sdk_version: "25.12.5", package_arch: "arm_cortex-a7_neon-vfpv4", goarch: "arm", go_extra: "GOARM=7", arm_variant: "armv7", cfd_arch: "armv7", build_luci: false }
+          - { format: "apk", sdk_version: "25.12.5", package_arch: "mipsel_24kc", goarch: "mipsle", go_extra: "GOMIPS=softfloat", arm_variant: "", cfd_arch: "mipsle", build_luci: false }
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Build Go binary for OpenWrt target
+        shell: bash
+        run: |
+          set -euo pipefail
+          PKG_VER="$(sed -n 's/^PKG_VERSION:=//p' cloudfastddns/Makefile | head -n1)"
+          VERSION="v${PKG_VER}"
+          if [[ "${{ github.ref }}" == refs/tags/openwrt-v* ]]; then
+            VERSION="${GITHUB_REF_NAME#openwrt-}"
+          fi
+          COMMIT="$(git rev-parse --short HEAD)"
+          BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          LDFLAGS="-s -w -X main.Version=${VERSION} -X main.Commit=${COMMIT} -X main.BuildDate=${BUILD_DATE}"
+          if [ -n "${{ matrix.arm_variant }}" ]; then
+            LDFLAGS="${LDFLAGS} -X github.com/xbajiu/CloudFastDDNS/internal/cfst.ArmVariant=${{ matrix.arm_variant }}"
+          fi
+          mkdir -p cloudfastddns/prebuilt
+          env CGO_ENABLED=0 GOOS=linux GOARCH="${{ matrix.goarch }}" ${{ matrix.go_extra }} \
+            go build -trimpath -ldflags="${LDFLAGS}" -o "cloudfastddns/prebuilt/cloudfastddns_${{ matrix.cfd_arch }}" ./cmd/cloudfastddns
+          chmod +x "cloudfastddns/prebuilt/cloudfastddns_${{ matrix.cfd_arch }}"
+          ls -lh cloudfastddns/prebuilt/
+
+      - name: Build with official OpenWrt SDK
+        uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434 # main
+        env:
+          ARCH: ${{ matrix.package_arch }}-${{ matrix.sdk_version }}
+          BUILD_LOG: 1
+          PACKAGES: ${{ matrix.build_luci && 'cloudfastddns luci-app-cloudfastddns' || 'cloudfastddns' }}
+
+      - name: Verify and collect built packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf out && mkdir -p "out/${{ matrix.format }}"
+
+          core_pkg="$(find bin/packages -type f -name "cloudfastddns[-_]*.${{ matrix.format }}" | head -n1)"
+          test -n "$core_pkg" && test -s "$core_pkg"
+
+          if [ "${{ matrix.format }}" = "ipk" ]; then
+            core_files="$(tar -xzOf "$core_pkg" ./data.tar.gz | tar -tzf -)"
+            grep -qx './usr/bin/cloudfastddns' <<<"$core_files"
+            grep -qx './usr/libexec/cloudfastddns-call' <<<"$core_files"
+            grep -qx './etc/init.d/cloudfastddns' <<<"$core_files"
+            grep -qx './etc/config/cloudfastddns' <<<"$core_files"
+            cp -v "$core_pkg" "out/ipk/"
+
+            if [ "${{ matrix.build_luci }}" = "true" ]; then
+              luci_pkg="$(find bin/packages -type f -name 'luci-app-cloudfastddns_*.ipk' | head -n1)"
+              i18n_pkg="$(find bin/packages -type f -name 'luci-i18n-cloudfastddns-*.ipk' | head -n1)"
+              test -n "$luci_pkg" && test -s "$luci_pkg"
+              test -n "$i18n_pkg" && test -s "$i18n_pkg"
+              luci_files="$(tar -xzOf "$luci_pkg" ./data.tar.gz | tar -tzf -)"
+              grep -qx './usr/share/luci/menu.d/luci-app-cloudfastddns.json' <<<"$luci_files"
+              grep -qx './usr/share/rpcd/acl.d/luci-app-cloudfastddns.json' <<<"$luci_files"
+              grep -Eq '^\./www/luci-static/resources/view/cloudfastddns/config-[0-9_]+-[0-9]+\.js$' <<<"$luci_files"
+              cp -v "$luci_pkg" "$i18n_pkg" "out/ipk/"
+            fi
+          else
+            core_base="$(basename "$core_pkg")"
+            cp -v "$core_pkg" "out/apk/${core_base%.apk}_${{ matrix.package_arch }}.apk"
+
+            if [ "${{ matrix.build_luci }}" = "true" ]; then
+              luci_pkg="$(find bin/packages -type f -name 'luci-app-cloudfastddns-*.apk' | head -n1)"
+              i18n_pkg="$(find bin/packages -type f -name 'luci-i18n-cloudfastddns-*.apk' | head -n1)"
+              test -n "$luci_pkg" && test -s "$luci_pkg"
+              test -n "$i18n_pkg" && test -s "$i18n_pkg"
+              luci_base="$(basename "$luci_pkg")"
+              i18n_base="$(basename "$i18n_pkg")"
+              cp -v "$luci_pkg" "out/apk/${luci_base%.apk}_all.apk"
+              cp -v "$i18n_pkg" "out/apk/${i18n_base%.apk}_all.apk"
+            fi
+          fi
+
+          ls -lh "out/${{ matrix.format }}/"
+
+      - name: Upload packages and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-${{ matrix.format }}-${{ matrix.package_arch }}
+          if-no-files-found: warn
+          path: |
+            out/${{ matrix.format }}/*
+            logs/**
+
+  bundle:
+    needs: build-sdk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built OpenWrt packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: openwrt-*
+          path: collected
+
+      - name: Bundle IPK & APK packages and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-openwrt/ipk release-openwrt/apk
+          find collected -type f -name '*.ipk' -exec cp -n '{}' release-openwrt/ipk/ ';'
+          find collected -type f -name '*.apk' -exec cp -n '{}' release-openwrt/apk/ ';'
+          (cd release-openwrt && find ipk apk -type f | sort | xargs sha256sum > SHA256SUMS.txt)
+          {
+            echo "### OpenWrt IPK (24.10) & APK (25.12) Packages"
+            echo ""
+            echo "| 格式 | 文件名 | 大小 |"
+            echo "| :--- | :--- | :--- |"
+            while read -r line; do
+              fname="${line#*  }"
+              fmt="${fname%%/*}"
+              size="$(stat -c '%s' "release-openwrt/$fname")"
+              echo "| \`$fmt\` | \`${fname#*/}\` | ${size} B |"
+            done < release-openwrt/SHA256SUMS.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat release-openwrt/SHA256SUMS.txt
+
+      - name: Upload combined OpenWrt IPK+APK bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudfastddns-openwrt-ipk-apk
+          path: release-openwrt/**
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/openwrt-v') || (github.event_name == 'workflow_dispatch' && inputs.create_release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/openwrt-v') && github.ref_name || inputs.release_tag }}
+          name: CloudFastDDNS OpenWrt LuCI (${{ startsWith(github.ref, 'refs/tags/openwrt-v') && github.ref_name || inputs.release_tag }})
+          generate_release_notes: true
+          files: |
+            release-openwrt/ipk/*.ipk
+            release-openwrt/apk/*.apk
+            release-openwrt/SHA256SUMS.txt
