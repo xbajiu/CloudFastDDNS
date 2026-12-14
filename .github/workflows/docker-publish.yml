@@ -2,11 +2,10 @@ name: Build and Push Docker Image
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "docker" ]
     tags: [ "v*" ]
     paths-ignore:
       - "README.md"
-      - "packaging/**"
   workflow_dispatch:
 
 concurrency:
