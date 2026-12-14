@@ -45,9 +45,13 @@ jobs:
         id: meta
         shell: bash
         run: |
-          VERSION="${{ github.ref_name }}"
-          TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
           if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${{ github.ref_name }}"
+          else
+            VERSION="$(sed -n 's/^ARG VERSION=//p' Dockerfile | head -n1)"
+          fi
+          TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+          if [ -n "${VERSION}" ]; then
             TAGS="${TAGS},${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${VERSION}"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
