@@ -5,47 +5,135 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CloudFastDDNS 控制台</title>
   <style>
-    :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-alt: #f0f3f6;
-      --border: #e2e8f0;
-      --text: #1e293b;
-      --text-secondary: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: rgba(37, 99, 235, 0.1);
-      --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.12);
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.12);
-      --warning: #f59e0b;
-      --warning-soft: rgba(245, 158, 11, 0.12);
-      --terminal-bg: #111827;
-      --terminal-text: #e5e7eb;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
-      --radius: 10px;
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #f4f5f7;
+      --bg-shell: #eaecf0;
+      --bg-card: #ffffff;
+      --bg-card-hover: #fafafa;
+      --bg-sunken: #f4f5f7;
+      --bg-hover: #f4f4f5;
+
+      --border: rgba(24, 24, 27, 0.08);
+      --border-subtle: rgba(24, 24, 27, 0.05);
+      --border-strong: rgba(24, 24, 27, 0.14);
+      --hairline: rgba(24, 24, 27, 0.06);
+
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-tertiary: #71717a;
+
+      /* Steins;Gate Divergence × Cloudflare Amber-Orange Accent */
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-bright: #ff7700;
+      --accent-gold: #f59e0b;
+      --accent-surface: rgba(234, 88, 12, 0.10);
+      --accent-surface-strong: rgba(234, 88, 12, 0.16);
+      --accent-border: rgba(234, 88, 12, 0.30);
+      --accent-text: #c2410c;
+      --accent-contrast: #ffffff;
+      --accent-glow: rgba(249, 115, 22, 0.24);
+      --ring: rgba(234, 88, 12, 0.28);
+
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --success-border: rgba(22, 163, 74, 0.26);
+      --success-text: #15803d;
+
+      --warning: #d97706;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.28);
+      --warning-text: #b45309;
+
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.10);
+      --danger-border: rgba(220, 38, 38, 0.26);
+      --danger-text: #b91c1c;
+
+      --term-bg: #16161a;
+      --term-header: #1d1d22;
+      --term-border: rgba(24, 24, 27, 0.14);
+      --term-text: #e4e4e7;
+      --term-muted: #71717a;
+
+      --shadow-shell: none;
+      --shadow-card: 0 2px 8px -2px rgba(0, 0, 0, 0.04);
+      --shadow-card-hover: 0 6px 16px -4px rgba(0, 0, 0, 0.07);
+      --spotlight-glow: radial-gradient(circle at 100% 0%, rgba(255, 119, 0, 0.10), transparent 58%);
+      --nixie-off: rgba(24, 24, 27, 0.08);
     }
 
-    [data-theme="dark"] {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #0f172a;
-      --border: #334155;
-      --text: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --primary-soft: rgba(59, 130, 246, 0.18);
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #09090b;
+      --bg-shell: #121214;
+      --bg-card: #1c1c1f;
+      --bg-card-hover: #222226;
+      --bg-sunken: #0d0d10;
+      --bg-hover: #27272a;
+
+      --border: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.05);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --hairline: rgba(255, 255, 255, 0.07);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+
+      /* Steins;Gate Nixie Glow Accent */
+      --accent: #ff7700;
+      --accent-hover: #ff8f26;
+      --accent-bright: #ff9933;
+      --accent-gold: #facc15;
+      --accent-surface: rgba(255, 119, 0, 0.15);
+      --accent-surface-strong: rgba(255, 119, 0, 0.24);
+      --accent-border: rgba(255, 119, 0, 0.40);
+      --accent-text: #ffaa47;
+      --accent-contrast: #121214;
+      --accent-glow: rgba(255, 119, 0, 0.34);
+      --ring: rgba(255, 119, 0, 0.42);
+
       --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.18);
-      --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.18);
-      --warning: #fbbf24;
-      --warning-soft: rgba(251, 191, 36, 0.18);
-      --terminal-bg: #090d16;
-      --terminal-text: #d1d5db;
-      --shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --success-border: rgba(16, 185, 129, 0.34);
+      --success-text: #34d399;
+
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.18);
+      --warning-border: rgba(245, 158, 11, 0.34);
+      --warning-text: #fbbf24;
+
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.34);
+      --danger-text: #f87171;
+
+      --term-bg: #0b0b0e;
+      --term-header: #121216;
+      --term-border: rgba(255, 255, 255, 0.08);
+      --term-text: #e4e4e7;
+      --term-muted: #71717a;
+
+      --shadow-shell: 0 8px 32px -8px rgba(0, 0, 0, 0.60);
+      --shadow-card: 0 2px 8px 0 rgba(0, 0, 0, 0.25);
+      --shadow-card-hover: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+      --spotlight-glow: radial-gradient(circle at 100% 0%, rgba(255, 119, 0, 0.14), transparent 60%);
+      --nixie-off: rgba(255, 255, 255, 0.06);
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.theme-flip *,
+    html.theme-flip *::before,
+    html.theme-flip *::after {
+      transition-property: none !important;
+      animation: none !important;
     }
 
     * {
@@ -54,78 +142,133 @@
       padding: 0;
     }
 
+    html {
+      scrollbar-gutter: stable;
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
       line-height: 1.5;
-      transition: background-color 0.2s ease, color 0.2s ease;
-      padding-bottom: 40px;
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
     }
 
     .container {
-      max-width: 1220px;
+      width: 100%;
+      max-width: 1480px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 24px;
     }
 
-    /* Top Header */
+    /* Sticky Top Bar */
     .navbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: var(--shadow);
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 160ms ease, border-color 160ms ease;
     }
 
     .navbar-inner {
+      height: 62px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: var(--primary);
-      color: #fff;
-      display: flex;
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent-surface);
+      border: 1px solid var(--accent-border);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 16px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .brand-icon svg {
+      width: 19px;
+      height: 19px;
+      display: block;
     }
 
     .brand-title {
       font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    :root[data-theme="dark"] .brand-title {
+      background-image: linear-gradient(135deg, #facc15 0%, #ff7700 32%, #fb923c 66%, #ea580c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
     }
 
     .brand-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      background: var(--surface-alt);
-      padding: 2px 8px;
-      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      background: var(--bg-shell);
       border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -134,266 +277,651 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 15px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 500;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.15s ease;
       user-select: none;
       white-space: nowrap;
+      transition: all 150ms ease;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
+      transform: none;
     }
 
     .btn-primary {
-      background: var(--primary);
-      color: #fff;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px -2px var(--accent-glow);
     }
+
     .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 4px 16px -2px var(--accent-glow);
     }
 
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-    .btn-success:hover:not(:disabled) {
-      filter: brightness(0.95);
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
     }
 
-    .btn-danger {
+    .btn-danger-soft:hover:not(:disabled) {
       background: var(--danger);
-      color: #fff;
-    }
-    .btn-danger:hover:not(:disabled) {
-      filter: brightness(0.95);
+      color: #ffffff;
+      border-color: var(--danger);
     }
 
     .btn-outline {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
     }
+
     .btn-outline:hover:not(:disabled) {
-      background: var(--surface-alt);
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
 
     .btn-sm {
-      padding: 5px 10px;
+      height: 30px;
+      padding: 0 11px;
       font-size: 12px;
-      border-radius: 6px;
+      gap: 5px;
     }
 
-    /* Status Overview Strip */
-    .status-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-top: 20px;
+    .btn-sm svg {
+      width: 13px;
+      height: 13px;
     }
 
-    @media (max-width: 900px) {
-      .status-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    @media (max-width: 560px) {
-      .status-grid {
-        grid-template-columns: 1fr;
-      }
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
     }
 
-    .stat-card {
-      background: var(--surface);
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+
+    .btn-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-text-mobile {
+      display: none;
+    }
+
+    /* Main Stack & Shell Trays (CFSM-SAO inspired outer shell -> inner cards) */
+    main.container {
+      padding-top: 22px;
+      padding-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .shell-panel {
+      background: var(--bg-shell);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px 18px;
-      box-shadow: var(--shadow);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-shell);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .shell-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .shell-title-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
     }
 
-    .stat-label {
-      font-size: 12px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .stat-value {
-      font-size: 16px;
-      font-weight: 600;
+    .shell-badge-row {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .stat-meta {
-      font-size: 12px;
+    .divergence-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--accent-surface);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      width: fit-content;
+    }
+
+    .divergence-badge svg {
+      width: 13px;
+      height: 13px;
+      color: var(--accent);
+    }
+
+    .muted-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       color: var(--text-secondary);
+    }
+
+    .shell-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Overview Grid: Asymmetric Telemetry + Optimal IP Spotlight */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .metric-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 112px;
+    }
+
+    .metric-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .metric-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-surface);
+      color: var(--accent-text);
+      flex-shrink: 0;
+    }
+
+    .metric-icon svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .chip-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      background: var(--bg-sunken);
+      border: 1px solid var(--hairline);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip-accent {
+      background: var(--accent-surface);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    .chip-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .metric-value {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .metric-value.mono {
+      font-family: var(--font-mono);
+      font-size: 17px;
+    }
+
+    .metric-footer {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-idle { background: var(--success); }
+    .dot-running {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-surface);
+      animation: pulse-nixie 1.4s infinite;
+    }
+    .dot-stopped { background: var(--warning); }
+    .dot-error { background: var(--danger); }
+
+    @keyframes pulse-nixie {
+      0%, 100% { box-shadow: 0 0 0 2px var(--accent-surface); opacity: 1; }
+      50% { box-shadow: 0 0 0 6px var(--accent-glow); opacity: 0.78; }
+    }
+
+    /* Best Edge IP Spotlight Card */
+    .best-ip-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background-image: var(--spotlight-glow);
+      border-color: var(--accent-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .best-ip-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent), transparent);
+      opacity: 0.85;
+    }
+
+    .best-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .best-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .best-sub {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .best-ip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .best-ip-text {
+      font-family: var(--font-mono);
+      font-size: clamp(20px, 2vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .best-ip-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-sunken);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .best-stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .best-stat-k {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+
+    .best-stat-v {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Status Dot */
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .dot-idle {
-      background: var(--success);
-    }
-    .dot-running {
-      background: var(--primary);
-      box-shadow: 0 0 0 4px var(--primary-soft);
-      animation: pulse 1.4s infinite;
-    }
-    .dot-stopped {
-      background: var(--warning);
-    }
-    .dot-error {
-      background: var(--danger);
+    .best-stat-v.highlight {
+      color: var(--accent-text);
     }
 
-    @keyframes pulse {
-      0% { transform: scale(0.95); opacity: 1; }
-      50% { transform: scale(1.15); opacity: 0.7; }
-      100% { transform: scale(0.95); opacity: 1; }
+    /* Nixie Divergence Cell Meter */
+    .nixie-meter-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    /* Main Two-Column / Stacked Grid */
+    .nixie-meter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .nixie-bar {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .nixie-cell {
+      height: 11px;
+      border-radius: 3px;
+      background: var(--nixie-off);
+      transition: background-color 220ms ease, box-shadow 220ms ease;
+    }
+
+    .nixie-cell.lvl-1 { background: rgba(234, 88, 12, 0.55); }
+    .nixie-cell.lvl-2 { background: #ea580c; }
+    .nixie-cell.lvl-3 { background: #ff7700; }
+    .nixie-cell.lvl-4 { background: #f59e0b; box-shadow: 0 0 8px -1px var(--accent-glow); }
+
+    :root[data-theme="dark"] .nixie-cell.lvl-3 { box-shadow: 0 0 8px rgba(255, 119, 0, 0.40); }
+    :root[data-theme="dark"] .nixie-cell.lvl-4 { background: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.45); }
+
+    /* Workspace Shell (Logs & Results) */
     .monitor-grid {
       display: grid;
-      grid-template-columns: 1.1fr 1fr;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
       gap: 16px;
-      margin-top: 16px;
     }
 
-    @media (max-width: 960px) {
-      .monitor-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+    .panel-card {
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
     .card-header {
-      padding: 13px 18px;
-      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .card-title {
-      font-size: 14.5px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+    }
+
+    .card-title svg {
+      width: 15px;
+      height: 15px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .card-body {
-      padding: 16px 18px;
+      padding: 14px 16px;
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
-    /* Terminal Log Box */
     .terminal-box {
-      background: var(--terminal-bg);
-      color: var(--terminal-text);
-      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
-      font-size: 12.5px;
-      line-height: 1.55;
-      height: 310px;
-      overflow-y: auto;
+      background: var(--term-bg);
+      color: var(--term-text);
+      border: 1px solid var(--term-border);
+      border-radius: 10px;
       padding: 12px 14px;
-      border-radius: 8px;
+      height: 390px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
       white-space: pre-wrap;
       word-break: break-all;
     }
 
-    .log-line {
-      margin-bottom: 2px;
-    }
+    .log-line { margin-bottom: 1px; }
     .log-ok { color: #34d399; }
     .log-err { color: #f87171; }
-    .log-info { color: #60a5fa; }
     .log-warn { color: #fbbf24; }
+    .log-info { color: #ff9933; }
+    .log-empty { color: var(--term-muted); }
 
-    /* Results Table */
     .table-wrap {
-      height: 310px;
-      overflow-y: auto;
+      height: 390px;
+      width: 100%;
+      max-width: 100%;
+      overflow: auto;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
+      background: var(--bg-sunken);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12.5px;
       text-align: left;
     }
 
     th {
+      background: var(--bg-card);
+      color: var(--text-tertiary);
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 10px 12px;
       position: sticky;
       top: 0;
-      background: var(--surface-alt);
-      color: var(--text-secondary);
-      font-weight: 600;
-      padding: 9px 12px;
+      z-index: 2;
       border-bottom: 1px solid var(--border);
-      font-size: 12px;
+      white-space: nowrap;
     }
 
     td {
       padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+      color: var(--text-primary);
     }
 
-    tr:last-child td {
+    tbody tr:last-child td {
       border-bottom: none;
     }
 
-    tr:hover td {
-      background: var(--surface-alt);
+    tbody tr:hover td {
+      background: var(--bg-hover);
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
     }
+
     .badge-rank {
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
     }
+
+    .badge-rank-top {
+      background: var(--accent-surface);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+    }
+
     .badge-speed {
-      background: var(--success-soft);
-      color: var(--success);
+      background: var(--accent-surface);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    .badge-lat-ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-lat-warn {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .badge-lat-bad {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .copy-mini-btn {
+      margin-left: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .copy-mini-btn:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-surface);
+      color: var(--accent-text);
     }
 
     .empty-state {
@@ -402,119 +930,142 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: var(--text-secondary);
+      gap: 8px;
+      padding: 32px 20px;
+      color: var(--text-tertiary);
       font-size: 13px;
-      gap: 6px;
-      padding: 30px;
       text-align: center;
     }
 
-    /* Config Section */
-    .config-section {
-      margin-top: 18px;
+    /* Config Workbench */
+    .config-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .tabs-bar {
-      display: flex;
-      gap: 6px;
-      padding: 12px 18px 0;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      min-width: 0;
+      max-width: 100%;
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .tab-btn {
-      padding: 9px 16px;
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
       background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s;
       white-space: nowrap;
+      transition: all 150ms ease;
     }
 
     .tab-btn:hover {
-      color: var(--text);
+      color: var(--text-primary);
+      background: var(--bg-hover);
     }
 
     .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px -2px var(--accent-glow);
+    }
+
+    .config-card {
+      padding: 20px;
     }
 
     .tab-pane {
       display: none;
-      padding: 20px 18px;
     }
 
     .tab-pane.active {
       display: block;
     }
 
-    /* Form Grid */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px 22px;
-    }
-
-    @media (max-width: 768px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
     }
 
     .form-item {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+      min-width: 0;
     }
 
-    .form-item.full-width,
-    .sub-card.full-width {
+    .form-item.full-width {
       grid-column: 1 / -1;
     }
 
     .form-label {
-      font-size: 13.5px;
-      font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
     }
 
     .form-key {
-      font-size: 11.5px;
-      font-weight: 400;
-      color: var(--text-secondary);
-      font-family: monospace;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      background: var(--bg-sunken);
+      border: 1px solid var(--hairline);
+      padding: 1px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
     }
 
     .form-desc {
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--text-tertiary);
+      line-height: 1.45;
     }
 
-    /* Input Controls */
-    .input, .select {
+    .input {
       width: 100%;
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-alt);
-      color: var(--text);
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-sunken);
+      color: var(--text-primary);
       font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
     }
 
-    .input:focus, .select:focus {
-      border-color: var(--primary);
-      background: var(--surface);
+    .input:focus {
+      outline: none;
+      background: var(--bg-card);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
     }
 
     .input-group {
@@ -523,70 +1074,88 @@
       align-items: center;
     }
 
-    /* Segmented Button Group */
+    .input-group .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-group .btn {
+      border-radius: 10px;
+      height: 38px;
+    }
+
+    /* Segmented Toggle */
     .seg-group {
-      display: inline-flex;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      gap: 4px;
+      display: flex;
       flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-sunken);
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }
 
     .seg-btn {
       flex: 1;
-      padding: 6px 12px;
-      border: none;
+      min-width: 84px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid transparent;
+      border-radius: 7px;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 500;
-      border-radius: 6px;
       cursor: pointer;
-      transition: all 0.15s;
-      white-space: nowrap;
-      text-align: center;
+      transition: all 140ms ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
     }
 
     .seg-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      background: var(--bg-card);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
-    /* Preset Chips */
     .preset-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .preset-btn {
       padding: 3px 9px;
       font-size: 11.5px;
+      font-weight: 500;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--bg-sunken);
       color: var(--text-secondary);
       cursor: pointer;
-    }
-    .preset-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+      transition: all 140ms ease;
     }
 
-    /* Domain Tag Manager */
+    .preset-btn:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-surface);
+      color: var(--accent-text);
+    }
+
+    /* Hostname Tag Chips */
     .tags-box {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 10px;
+      padding: 10px 12px;
+      background: var(--bg-sunken);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-alt);
-      min-height: 44px;
+      border-radius: 10px;
+      min-height: 46px;
       align-items: center;
     }
 
@@ -595,175 +1164,178 @@
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
+      background: var(--accent-surface);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
     }
 
     .tag-remove {
       border: none;
       background: transparent;
-      color: var(--primary);
+      color: var(--accent-text);
       cursor: pointer;
       font-size: 15px;
       line-height: 1;
       padding: 0 2px;
+      opacity: 0.72;
     }
+
     .tag-remove:hover {
-      color: var(--danger);
+      opacity: 1;
     }
 
-    /* Push Sub-cards */
-    .push-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-    @media (max-width: 768px) {
-      .push-grid {
-        grid-template-columns: 1fr;
-      }
+    /* Disabled Constraint Visual State */
+    .form-item.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
     }
 
+    .form-item.is-disabled .input,
+    .form-item.is-disabled .seg-group,
+    .form-item.is-disabled .preset-btn,
+    .form-item.is-disabled .btn {
+      cursor: not-allowed;
+    }
+
+    .disabled-tip {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warning-text);
+      margin-left: 4px;
+    }
+
+    .form-item.is-disabled .disabled-tip {
+      display: inline;
+    }
+
+    /* Sub-cards inside Tab 2 & Tab 4 */
     .sub-card {
+      background: var(--bg-sunken);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      min-width: 0;
     }
 
     .sub-card-title {
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
     }
 
-    /* Toast Notification */
+    .sub-card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .push-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .config-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .overview-grid > *,
+    .monitor-grid > *,
+    .metric-grid > *,
+    .form-grid > *,
+    .push-grid > *,
+    .sub-card,
+    .tab-pane,
+    .config-card,
+    .config-toolbar,
+    .config-footer {
+      min-width: 0;
+    }
+
+    .config-footer-note {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      min-width: 0;
+    }
+
+    /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: var(--text);
-      color: var(--surface);
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      background: #18181b;
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 119, 0, 0.35);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: all 200ms ease;
       z-index: 100;
     }
+
     .toast.show {
       opacity: 1;
       transform: translateY(0);
     }
 
-    /* Conflict / Disabled Options */
-    .is-disabled {
-      opacity: 0.42;
-      filter: grayscale(1);
-      pointer-events: none;
-      user-select: none;
-      transition: opacity 0.15s;
-    }
-    .input:disabled {
-      cursor: not-allowed;
-    }
-    .disabled-tip {
-      display: none;
-      font-size: 11.5px;
-      color: var(--warning);
-    }
-    .is-disabled .disabled-tip {
-      display: inline;
+    @media (max-width: 1080px) {
+      .overview-grid,
+      .monitor-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
-    /* Tabs bar save button (right aligned) */
-    .tabs-bar .tabs-save {
-      margin-left: auto;
-      align-self: center;
-      margin-bottom: 6px;
-      flex-shrink: 0;
+    @media (max-width: 820px) {
+      .form-grid,
+      .push-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
-    /* Mobile Responsive Adaptation */
-    .btn-text-mobile {
-      display: none;
-    }
-    .btn-text-full {
-      display: inline;
-    }
-
-    /* Emoji-only theme button */
-    #btnTheme {
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    @media (max-width: 680px) {
+    @media (max-width: 640px) {
       .container {
         padding: 0 12px;
       }
       .navbar-inner {
-        height: auto;
-        min-height: 52px;
-        padding: 6px 0;
+        height: 54px;
         gap: 8px;
-        flex-wrap: nowrap;
-      }
-      .brand {
-        gap: 6px;
-        min-width: 0;
-        flex-shrink: 1;
-      }
-      .brand-logo {
-        width: 28px;
-        height: 28px;
-        font-size: 13px;
-        border-radius: 6px;
-        flex-shrink: 0;
-      }
-      .brand-title {
-        font-size: 14.5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
       .brand-sub {
-        display: none !important;
+        display: none;
       }
-      .nav-actions {
-        gap: 6px;
-        flex-shrink: 0;
+      .brand-title {
+        font-size: 16px;
       }
-      .nav-actions .btn {
-        padding: 0 9px;
-        height: 32px;
-        font-size: 12.5px;
-        border-radius: 6px;
-        font-weight: 600;
-        box-sizing: border-box;
+      .brand-icon {
+        width: 28px;
+        height: 28px;
       }
       .btn-text-full {
         display: none;
@@ -771,37 +1343,72 @@
       .btn-text-mobile {
         display: inline;
       }
-      #btnTheme {
-        width: 32px;
-        height: 32px;
-        min-width: 32px;
+      .nav-actions .btn {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 12px;
+      }
+      .nav-actions .btn-icon {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+      }
+      .nav-actions {
+        gap: 6px;
+      }
+      .brand {
+        gap: 7px;
+      }
+      .brand-title {
         font-size: 15px;
-        border-radius: 6px;
+      }
+      main.container {
+        padding-top: 14px;
+        gap: 14px;
+      }
+      .shell-panel {
+        border-radius: 18px;
+        padding: 14px;
+        gap: 12px;
+      }
+      .metric-grid {
+        gap: 8px;
+      }
+      .metric-card {
+        padding: 12px 14px;
+        min-height: 92px;
+      }
+      .metric-value {
+        font-size: 16px;
+      }
+      .metric-value.mono {
+        font-size: 14.5px;
       }
       .tabs-bar {
-        padding: 6px 8px 0;
-        gap: 4px;
+        width: 100%;
       }
-      .tab-btn {
-        padding: 7px 9px;
-        font-size: 12px;
+      .config-card {
+        padding: 14px;
       }
-      .tabs-bar .tabs-save {
-        padding: 4px 9px;
-        font-size: 12px;
-        height: 28px;
+      .terminal-box,
+      .table-wrap {
+        height: 310px;
       }
-      .card-header {
-        padding: 10px 12px;
+    }
+
+    @media (max-width: 560px) {
+      .metric-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
-      .terminal-box {
-        font-size: 12px;
-        padding: 10px 12px;
+      .nixie-bar {
+        gap: 3px;
+      }
+      .nixie-cell {
+        height: 9px;
       }
     }
   </style>
   <script>
-    // 首屏前按系统主题/手动选择设置，避免闪烁
     (function () {
       try {
         var o = localStorage.getItem("cfddns_theme_override");
@@ -813,565 +1420,707 @@
 </head>
 <body>
 
-  <!-- Top Navigation -->
+  <!-- Top Command Bar -->
   <header class="navbar">
     <div class="container navbar-inner">
       <div class="brand">
-        <div class="brand-logo">CF</div>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"/>
+          </svg>
+        </div>
         <span class="brand-title">CloudFastDDNS</span>
         <span class="brand-sub" id="configPathBadge">Web Console</span>
       </div>
       <div class="nav-actions">
-        <button class="btn btn-success" id="btnStart" onclick="startTask()" title="开始优选任务">
-          <span>▶ <span class="btn-text-full">开始运行</span><span class="btn-text-mobile">开始</span></span>
+        <button class="btn btn-primary" id="btnStart" onclick="startTask()" title="保存配置并立即开始优选">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          <span class="btn-text-full">开始运行</span><span class="btn-text-mobile">开始</span>
         </button>
-        <button class="btn btn-danger" id="btnStop" onclick="stopTask()" disabled title="停止优选任务">
-          <span>■ <span class="btn-text-full">结束运行</span><span class="btn-text-mobile">结束</span></span>
+        <button class="btn btn-danger-soft" id="btnStop" onclick="stopTask()" disabled title="停止当前运行的优选任务">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span class="btn-text-full">停止运行</span><span class="btn-text-mobile">停止</span>
         </button>
-        <button class="btn btn-outline" id="btnTheme" onclick="toggleTheme()" title="切换白天/夜晚模式 (默认跟随系统)">
-          <span id="themeIcon">🌙</span>
+        <button class="btn btn-icon" id="btnTheme" onclick="toggleTheme()" title="切换白天/夜晚模式 (默认跟随系统)" aria-label="切换主题">
+          <span id="themeIcon"></span>
         </button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Status Overview Cards -->
-    <section class="status-grid">
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>运行状态</span>
-          <span id="pidBadge" class="form-key"></span>
+    <!-- Shell 1: Operations Telemetry & Optimal Node Spotlight -->
+    <section class="shell-panel">
+      <div class="shell-header">
+        <div class="shell-title-group">
+          <div class="shell-badge-row">
+            <span class="divergence-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              </svg>
+              优选调度总览
+            </span>
+            <span class="muted-pill" id="platformBadge">cfst</span>
+          </div>
+          <div class="shell-subtitle" id="phaseText">空闲待命</div>
         </div>
-        <div class="stat-value">
-          <span class="dot dot-idle" id="statusDot"></span>
-          <span id="statusText">空闲待命</span>
-        </div>
-        <div class="stat-meta" id="phaseText">等待任务触发</div>
+        <span class="muted-pill" id="lastRunText">上次启动: 暂无记录</span>
       </div>
 
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>当前最优 IP</span>
-          <span id="bestColoBadge" class="form-key"></span>
-        </div>
-        <div class="stat-value" id="bestIpText">暂无数据</div>
-        <div class="stat-meta" id="bestSpeedText">点击“开始运行”获取优选结果</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>定时任务与耗时</span>
-          <span id="autoRunBadge" class="form-key">已开启</span>
-        </div>
-        <div class="stat-value" id="timingDisplay">0 */6 * * *</div>
-        <div class="stat-meta" id="lastRunText">上次运行: 暂无记录</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>核心环境与代理</span>
-          <span class="form-key" id="platformBadge">cfst</span>
-        </div>
-        <div class="stat-value" id="envStatusText">已就绪</div>
-        <div class="stat-meta" id="proxyDisplay">代理: https://gh-proxy.com/</div>
-      </div>
-    </section>
-
-    <!-- Real-time Logs & Preferred IP Results -->
-    <section class="monitor-grid">
-      <!-- Real-time Running Logs -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">
-            <span>📜 实时运行日志</span>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()">
-              自动滚动: 开
-            </button>
-            <button class="btn btn-outline btn-sm" onclick="clearLogs()">
-              清空日志
-            </button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="terminal-box" id="logBox">正在加载运行日志...</div>
-        </div>
-      </div>
-
-      <!-- Preferred IP Results -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">
-            <span>⚡ 优选 IP 结果</span>
-            <span class="form-key" id="resultUpdatedAt"></span>
-          </div>
-          <button class="btn btn-outline btn-sm" onclick="fetchResults()">
-            刷新结果
-          </button>
-        </div>
-        <div class="card-body">
-          <div class="table-wrap" id="resultTableWrap">
-            <div class="empty-state">暂无优选 IP 数据，请点击上方“开始运行”进行测速</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Categorized Config Form -->
-    <section class="card config-section">
-      <div class="tabs-bar">
-        <button class="tab-btn active" onclick="switchTab('tab-basic', this)">1. 基础与工作模式</button>
-        <button class="tab-btn" onclick="switchTab('tab-dns', this)">2. Cloudflare 配置</button>
-        <button class="tab-btn" onclick="switchTab('tab-cfst', this)">3. CFST 测速参数</button>
-        <button class="tab-btn" onclick="switchTab('tab-push', this)">4. 消息推送通知</button>
-        <button class="btn btn-primary btn-sm tabs-save" id="btnSave" onclick="saveConfig()">💾 保存配置</button>
-      </div>
-
-      <!-- Tab 1: Basic & Work Mode -->
-      <div class="tab-pane active" id="tab-basic">
-        <div class="form-grid">
-          <div class="form-item full-width">
-            <div class="form-label">
-              <span>GitHub 代理加速地址 (仅首次部署拉取 cfst 时使用)</span>
-              <span class="form-key">PROXY</span>
+      <div class="overview-grid">
+        <div class="metric-grid">
+          <!-- Card 1: Engine Status -->
+          <div class="card metric-card">
+            <div class="metric-head">
+              <span class="metric-label">
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                引擎状态
+              </span>
+              <span class="chip-key" id="pidBadge">IDLE</span>
             </div>
-            <div class="input-group">
-              <input type="text" class="input" id="cfg_PROXY" placeholder="https://gh-proxy.com/" />
-              <button type="button" class="btn btn-outline" onclick="setInput('PROXY','https://gh-proxy.com/')">重置默认</button>
+            <div class="metric-value">
+              <span class="dot dot-idle" id="statusDot"></span>
+              <span id="statusText">空闲待命</span>
             </div>
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('PROXY','https://gh-proxy.com/')">https://gh-proxy.com/ (默认)</button>
-              <button type="button" class="preset-btn" onclick="setInput('PROXY','https://ghfast.top/')">https://ghfast.top/</button>
-              <button type="button" class="preset-btn" onclick="setInput('PROXY','')">不使用代理 (直连 GitHub)</button>
-            </div>
+            <div class="metric-footer" id="engineMetaText">等待手动或定时触发</div>
           </div>
 
-          <div class="form-item">
-            <div class="form-label">
-              <span>定时自动运行</span>
-              <span class="form-key">AUTO_RUN</span>
+          <!-- Card 2: Cron Schedule -->
+          <div class="card metric-card">
+            <div class="metric-head">
+              <span class="metric-label">
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                </span>
+                定时调度
+              </span>
+              <span class="chip-key" id="autoRunBadge">定时: 开启</span>
             </div>
-            <div class="seg-group" data-field="AUTO_RUN">
-              <button type="button" class="seg-btn" data-val="true" onclick="setSeg('AUTO_RUN','true')">开启定时</button>
-              <button type="button" class="seg-btn" data-val="false" onclick="setSeg('AUTO_RUN','false')">关闭定时</button>
-            </div>
-            <div class="form-desc">开启后将按照设定的 Cron 表达式在后台定期执行优选与 DDNS 更新（内置调度器，全平台通用）</div>
+            <div class="metric-value mono" id="timingDisplay">0 */6 * * *</div>
+            <div class="metric-footer" id="nextRunText">内置 Cron 调度器</div>
           </div>
 
-          <div class="form-item" id="item_TIMING">
-            <div class="form-label">
-              <span>定时执行周期 (Cron 表达式) <span class="disabled-tip">· 已关闭定时</span></span>
-              <span class="form-key">TIMING</span>
+          <!-- Card 3: CFST Core -->
+          <div class="card metric-card">
+            <div class="metric-head">
+              <span class="metric-label">
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg>
+                </span>
+                测速核心
+              </span>
+              <span class="chip-key chip-accent" id="workModeBadge">IPv4 · TCPing</span>
             </div>
-            <input type="text" class="input" id="cfg_TIMING" placeholder="0 */6 * * *" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('TIMING','0 */2 * * *')">每2小时</button>
-              <button type="button" class="preset-btn" onclick="setInput('TIMING','0 */6 * * *')">每6小时</button>
-              <button type="button" class="preset-btn" onclick="setInput('TIMING','0 */12 * * *')">每12小时</button>
-              <button type="button" class="preset-btn" onclick="setInput('TIMING','30 3 * * *')">每天凌晨 3:30</button>
-              <button type="button" class="preset-btn" onclick="setInput('TIMING','*/30 * * * *')">每30分钟</button>
-            </div>
+            <div class="metric-value" id="envStatusText">待检测</div>
+            <div class="metric-footer" id="proxyDisplay">代理: 直连 GitHub</div>
           </div>
 
-          <div class="form-item" id="item_IP_ADDR">
-            <div class="form-label">
-              <span>IP 协议版本 <span class="disabled-tip">· 反代 IP 仅支持 IPv4</span></span>
-              <span class="form-key">IP_ADDR</span>
+          <!-- Card 4: DDNS Target Domains -->
+          <div class="card metric-card">
+            <div class="metric-head">
+              <span class="metric-label">
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                DDNS 目标
+              </span>
+              <span class="chip-key" id="hostsSyncBadge">Hosts: 关</span>
             </div>
-            <div class="seg-group" data-field="IP_ADDR">
-              <button type="button" class="seg-btn" data-val="ipv4" onclick="setSeg('IP_ADDR','ipv4')">IPv4 优选</button>
-              <button type="button" class="seg-btn" data-val="ipv6" onclick="setSeg('IP_ADDR','ipv6')">IPv6 优选</button>
-            </div>
-            <div class="form-desc">指定工作模式为 ipv4 还是 ipv6</div>
-          </div>
-
-          <div class="form-item" id="item_IP_PR_IP">
-            <div class="form-label">
-              <span>是否使用反代 IP <span class="disabled-tip">· IPv6 模式不可用</span></span>
-              <span class="form-key">IP_PR_IP</span>
-            </div>
-            <div class="seg-group" data-field="IP_PR_IP">
-              <button type="button" class="seg-btn" data-val="0" onclick="setSeg('IP_PR_IP','0')">0 = 关闭</button>
-              <button type="button" class="seg-btn" data-val="1" onclick="setSeg('IP_PR_IP','1')">1 = 线路1 (ip-scanner)</button>
-              <button type="button" class="seg-btn" data-val="2" onclick="setSeg('IP_PR_IP','2')">2 = 线路2 (cf_push)</button>
-            </div>
-            <div class="form-desc">是否使用优质 CF 反代 IP 地址进行优选 (默认：0 关闭)</div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>是否同步更新到 Hosts</span>
-              <span class="form-key">IP_TO_HOSTS</span>
-            </div>
-            <div class="seg-group" data-field="IP_TO_HOSTS">
-              <button type="button" class="seg-btn" data-val="false" onclick="setSeg('IP_TO_HOSTS','false')">false = 不更新</button>
-              <button type="button" class="seg-btn" data-val="true" onclick="setSeg('IP_TO_HOSTS','true')">true = 开启更新</button>
-            </div>
-            <div class="form-desc">开启后会将优选出的 IP 同步写入系统 hosts（Linux /etc/hosts 或 Windows hosts）</div>
-          </div>
-
-          <div class="form-item" id="item_MULTI_IP">
-            <div class="form-label">
-              <span>一个域名解析多个 IP</span>
-              <span class="form-key">MULTI_IP</span>
-            </div>
-            <div class="seg-group" data-field="MULTI_IP">
-              <button type="button" class="seg-btn" data-val="false" onclick="setSeg('MULTI_IP','false')">一域名单IP (关闭)</button>
-              <button type="button" class="seg-btn" data-val="true" onclick="setSeg('MULTI_IP','true')">一域名多IP (开启)</button>
-            </div>
-            <div class="form-desc">开启后每个域名同时解析多个优选IP；更新时自动清理旧解析记录</div>
-          </div>
-
-          <div class="form-item full-width">
-            <div class="form-label">
-              <span>填写需要 DDNS 的完整域名</span>
-              <span class="form-key">hostname</span>
-            </div>
-            <div class="tags-box" id="hostnameTags"></div>
-            <div class="input-group" style="margin-top: 6px;">
-              <input type="text" class="input" id="newHostnameInput" placeholder="输入完整域名，例如 cdn.test.com，按回车或点击添加" onkeydown="if(event.key==='Enter'){event.preventDefault();addHostname();}" />
-              <button type="button" class="btn btn-primary" onclick="addHostname()">+ 添加域名</button>
-            </div>
-            <div class="form-desc">支持多域名，自动按 config.conf 的 hostname=(...) 格式保存</div>
+            <div class="metric-value" id="domainCountText">0 个域名</div>
+            <div class="metric-footer" id="domainPreviewText">请在下方添加需要解析的域名</div>
           </div>
         </div>
-      </div>
 
-      <!-- Tab 2: Cloudflare Settings -->
-      <div class="tab-pane" id="tab-dns">
-        <div class="form-grid">
-          <!-- Cloudflare Sub-card (only x_email and api_key) -->
-          <div class="sub-card full-width" id="card_cf">
-            <div class="sub-card-title">
-              <span>☁️ Cloudflare 配置</span>
-              <span class="badge badge-rank">Global API Key</span>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">
-                <span>Cloudflare 账号邮箱</span>
-                <span class="form-key">x_email</span>
+        <!-- Right: Best Cloudflare Edge Node Spotlight -->
+        <div class="card best-ip-card">
+          <div class="best-head">
+            <div>
+              <div class="best-title">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                </svg>
+                当前最优 Cloudflare 节点
               </div>
-              <input type="email" class="input" id="cfg_x_email" placeholder="填写 Cloudflare 账号注册邮箱" />
+              <div class="best-sub" id="bestSpeedText">点击“开始运行”执行测速优选</div>
             </div>
+            <span class="chip-key chip-accent" id="bestColoBadge">#1 待测</span>
+          </div>
 
-            <div class="form-item">
+          <div class="best-ip-row">
+            <div class="best-ip-text" id="bestIpText">暂无数据</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCopyBestIp" onclick="copyBestIp()" disabled>
+              复制 IP
+            </button>
+          </div>
+
+          <div class="best-ip-stats">
+            <div class="best-stat-item">
+              <span class="best-stat-k">下载速度</span>
+              <span class="best-stat-v highlight" id="bestSpeedVal">--</span>
+            </div>
+            <div class="best-stat-item">
+              <span class="best-stat-k">平均延迟</span>
+              <span class="best-stat-v" id="bestLatencyVal">--</span>
+            </div>
+            <div class="best-stat-item">
+              <span class="best-stat-k">丢包率</span>
+              <span class="best-stat-v" id="bestLossVal">--</span>
+            </div>
+          </div>
+
+          <div class="nixie-meter-wrap">
+            <div class="nixie-meter-head">
+              <span>节点质量指数</span>
+              <span id="bestQualityLabel" style="font-family: var(--font-mono);">等待测速结果</span>
+            </div>
+            <div class="nixie-bar" id="bestSignalBar" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shell 2: Real-time Logs & Top Preferred IP Leaderboard -->
+    <section class="shell-panel">
+      <div class="monitor-grid">
+        <!-- Real-time Running Logs -->
+        <div class="card panel-card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span>实时运行日志</span>
+              <span class="chip-key" id="logCountBadge">0 行</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()">
+                自动滚动: 开
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="copyLogs()">
+                复制日志
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="clearLogs()">
+                清空日志
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="terminal-box" id="logBox">正在加载运行日志...</div>
+          </div>
+        </div>
+
+        <!-- Preferred IP Results -->
+        <div class="card panel-card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>优选 IP 结果</span>
+              <span class="chip-key" id="resultUpdatedAt">未更新</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-outline btn-sm" onclick="fetchResults()">
+                刷新结果
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap" id="resultTableWrap">
+              <div class="empty-state">暂无优选 IP 数据，请点击上方“开始运行”进行测速</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shell 3: Categorized Configuration Workbench -->
+    <section class="shell-panel">
+      <div class="shell-header">
+        <div class="shell-title-group">
+          <div class="shell-badge-row">
+            <span class="divergence-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              参数配置中心
+            </span>
+          </div>
+          <div class="shell-subtitle">修改参数后点击“保存配置”，立即持久化到 config.conf 并更新定时调度</div>
+        </div>
+        <button class="btn btn-primary" id="btnSave" onclick="saveConfig()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          保存配置
+        </button>
+      </div>
+
+      <div class="config-toolbar">
+        <div class="tabs-bar" role="tablist">
+          <button class="tab-btn active" onclick="switchTab('tab-basic', this)">1. 基础与工作模式</button>
+          <button class="tab-btn" onclick="switchTab('tab-dns', this)">2. Cloudflare 配置</button>
+          <button class="tab-btn" onclick="switchTab('tab-cfst', this)">3. CFST 测速参数</button>
+          <button class="tab-btn" onclick="switchTab('tab-push', this)">4. 消息推送通知</button>
+        </div>
+      </div>
+
+      <div class="card config-card">
+        <!-- Tab 1: Basic & Work Mode -->
+        <div class="tab-pane active" id="tab-basic">
+          <div class="form-grid">
+            <div class="form-item full-width">
               <div class="form-label">
-                <span>Global API Key</span>
-                <span class="form-key">api_key</span>
+                <span>GitHub 代理加速地址 (仅首次部署拉取 cfst 时使用)</span>
+                <span class="form-key">PROXY</span>
               </div>
               <div class="input-group">
-                <input type="password" class="input" id="cfg_api_key" placeholder="填写 Cloudflare Global API Key" />
-                <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_api_key')">显示</button>
+                <input type="text" class="input" id="cfg_PROXY" placeholder="https://gh-proxy.com/" />
+                <button type="button" class="btn btn-outline" onclick="setInput('PROXY','https://gh-proxy.com/')">重置默认</button>
               </div>
-              <div class="form-desc">空间 Zone ID 将在运行时根据所填域名通过 API 自动获取，无需手动填写</div>
-            </div>
-
-            <div class="form-item" id="item_MULTI_IP_NUM">
-              <div class="form-label">
-                <span>每个域名解析 IP 数量 <span class="disabled-tip">· 需开启一域名多IP</span></span>
-                <span class="form-key">MULTI_IP_NUM</span>
-              </div>
-              <input type="number" class="input" id="cfg_MULTI_IP_NUM" min="1" max="50" placeholder="3" />
               <div class="preset-row">
-                <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','2')">2 个</button>
-                <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','3')">3 个 (默认)</button>
-                <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','5')">5 个</button>
-                <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','10')">10 个</button>
+                <button type="button" class="preset-btn" onclick="setInput('PROXY','https://gh-proxy.com/')">https://gh-proxy.com/ (默认)</button>
+                <button type="button" class="preset-btn" onclick="setInput('PROXY','https://ghfast.top/')">https://ghfast.top/</button>
+                <button type="button" class="preset-btn" onclick="setInput('PROXY','')">不使用代理 (直连 GitHub)</button>
               </div>
-              <div class="form-desc">从优选结果中按速度排名取前 N 个 IP；下载测速数量 CFST_DN 小于该值时会自动提高</div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>定时自动运行</span>
+                <span class="form-key">AUTO_RUN</span>
+              </div>
+              <div class="seg-group" data-field="AUTO_RUN">
+                <button type="button" class="seg-btn" data-val="true" onclick="setSeg('AUTO_RUN','true')">开启定时</button>
+                <button type="button" class="seg-btn" data-val="false" onclick="setSeg('AUTO_RUN','false')">关闭定时</button>
+              </div>
+              <div class="form-desc">开启后将按照设定的 Cron 表达式在后台定期执行优选与 DDNS 更新（内置调度器，全平台通用）</div>
+            </div>
+
+            <div class="form-item" id="item_TIMING">
+              <div class="form-label">
+                <span>定时执行周期 (Cron 表达式) <span class="disabled-tip">· 已关闭定时</span></span>
+                <span class="form-key">TIMING</span>
+              </div>
+              <input type="text" class="input" id="cfg_TIMING" placeholder="0 */6 * * *" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('TIMING','0 */2 * * *')">每2小时</button>
+                <button type="button" class="preset-btn" onclick="setInput('TIMING','0 */6 * * *')">每6小时</button>
+                <button type="button" class="preset-btn" onclick="setInput('TIMING','0 */12 * * *')">每12小时</button>
+                <button type="button" class="preset-btn" onclick="setInput('TIMING','30 3 * * *')">每天凌晨 3:30</button>
+                <button type="button" class="preset-btn" onclick="setInput('TIMING','*/30 * * * *')">每30分钟</button>
+              </div>
+            </div>
+
+            <div class="form-item" id="item_IP_ADDR">
+              <div class="form-label">
+                <span>IP 协议版本 <span class="disabled-tip">· 反代 IP 仅支持 IPv4</span></span>
+                <span class="form-key">IP_ADDR</span>
+              </div>
+              <div class="seg-group" data-field="IP_ADDR">
+                <button type="button" class="seg-btn" data-val="ipv4" onclick="setSeg('IP_ADDR','ipv4')">IPv4 优选</button>
+                <button type="button" class="seg-btn" data-val="ipv6" onclick="setSeg('IP_ADDR','ipv6')">IPv6 优选</button>
+              </div>
+              <div class="form-desc">指定工作模式为 ipv4 还是 ipv6</div>
+            </div>
+
+            <div class="form-item" id="item_IP_PR_IP">
+              <div class="form-label">
+                <span>是否使用反代 IP <span class="disabled-tip">· IPv6 模式不可用</span></span>
+                <span class="form-key">IP_PR_IP</span>
+              </div>
+              <div class="seg-group" data-field="IP_PR_IP">
+                <button type="button" class="seg-btn" data-val="0" onclick="setSeg('IP_PR_IP','0')">0 = 关闭</button>
+                <button type="button" class="seg-btn" data-val="1" onclick="setSeg('IP_PR_IP','1')">1 = 线路1 (ip-scanner)</button>
+                <button type="button" class="seg-btn" data-val="2" onclick="setSeg('IP_PR_IP','2')">2 = 线路2 (cf_push)</button>
+              </div>
+              <div class="form-desc">是否使用优质 CF 反代 IP 地址进行优选 (默认：0 关闭)</div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>是否同步更新到 Hosts</span>
+                <span class="form-key">IP_TO_HOSTS</span>
+              </div>
+              <div class="seg-group" data-field="IP_TO_HOSTS">
+                <button type="button" class="seg-btn" data-val="false" onclick="setSeg('IP_TO_HOSTS','false')">false = 不更新</button>
+                <button type="button" class="seg-btn" data-val="true" onclick="setSeg('IP_TO_HOSTS','true')">true = 开启更新</button>
+              </div>
+              <div class="form-desc">开启后会将优选出的 IP 同步写入系统 hosts（Linux /etc/hosts 或 Windows hosts）</div>
+            </div>
+
+            <div class="form-item" id="item_MULTI_IP">
+              <div class="form-label">
+                <span>一个域名解析多个 IP</span>
+                <span class="form-key">MULTI_IP</span>
+              </div>
+              <div class="seg-group" data-field="MULTI_IP">
+                <button type="button" class="seg-btn" data-val="false" onclick="setSeg('MULTI_IP','false')">一域名单IP (关闭)</button>
+                <button type="button" class="seg-btn" data-val="true" onclick="setSeg('MULTI_IP','true')">一域名多IP (开启)</button>
+              </div>
+              <div class="form-desc">开启后每个域名同时解析多个优选IP；更新时自动清理旧解析记录</div>
+            </div>
+
+            <div class="form-item full-width">
+              <div class="form-label">
+                <span>填写需要 DDNS 的完整域名</span>
+                <span class="form-key">hostname</span>
+              </div>
+              <div class="tags-box" id="hostnameTags"></div>
+              <div class="input-group" style="margin-top: 2px;">
+                <input type="text" class="input" id="newHostnameInput" placeholder="输入完整域名，例如 cdn.test.com，按回车或点击添加" onkeydown="if(event.key==='Enter'){event.preventDefault();addHostname();}" />
+                <button type="button" class="btn btn-primary" onclick="addHostname()">+ 添加域名</button>
+              </div>
+              <div class="form-desc">支持多域名，自动按 config.conf 的 hostname=(...) 格式保存</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Cloudflare Settings -->
+        <div class="tab-pane" id="tab-dns">
+          <div class="form-grid">
+            <div class="sub-card full-width" id="card_cf">
+              <div class="sub-card-title">
+                <span class="sub-card-head-left">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                  Cloudflare API 凭证与解析策略
+                </span>
+                <span class="chip-key chip-accent">Global API Key</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-item">
+                  <div class="form-label">
+                    <span>Cloudflare 账号邮箱</span>
+                    <span class="form-key">x_email</span>
+                  </div>
+                  <input type="email" class="input" id="cfg_x_email" placeholder="填写 Cloudflare 账号注册邮箱" />
+                </div>
+
+                <div class="form-item">
+                  <div class="form-label">
+                    <span>Global API Key</span>
+                    <span class="form-key">api_key</span>
+                  </div>
+                  <div class="input-group">
+                    <input type="password" class="input" id="cfg_api_key" placeholder="填写 Cloudflare Global API Key" />
+                    <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_api_key', this)">显示</button>
+                  </div>
+                  <div class="form-desc">Zone ID 将在运行时根据所填域名通过 Cloudflare API 自动获取，无需手动填写</div>
+                </div>
+
+                <div class="form-item full-width" id="item_MULTI_IP_NUM">
+                  <div class="form-label">
+                    <span>每个域名解析 IP 数量 <span class="disabled-tip">· 需开启一域名多IP</span></span>
+                    <span class="form-key">MULTI_IP_NUM</span>
+                  </div>
+                  <input type="number" class="input" id="cfg_MULTI_IP_NUM" min="1" max="50" placeholder="3" />
+                  <div class="preset-row">
+                    <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','2')">2 个</button>
+                    <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','3')">3 个 (默认)</button>
+                    <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','5')">5 个</button>
+                    <button type="button" class="preset-btn" onclick="setInput('MULTI_IP_NUM','10')">10 个</button>
+                  </div>
+                  <div class="form-desc">从优选结果中按速度排名取前 N 个 IP；下载测速数量 CFST_DN 小于该值时会自动提高</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: CloudflareST SpeedTest Settings -->
+        <div class="tab-pane" id="tab-cfst">
+          <div class="form-grid">
+            <div class="form-item">
+              <div class="form-label">
+                <span>测速模式</span>
+                <span class="form-key">CFST_STM</span>
+              </div>
+              <div class="seg-group" data-field="CFST_STM">
+                <button type="button" class="seg-btn" data-val="" onclick="setSeg('CFST_STM','')">TCPing (默认留空)</button>
+                <button type="button" class="seg-btn" data-val="httping" onclick="setSeg('CFST_STM','httping')">HTTPing 模式</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>测速地址</span>
+                <span class="form-key">CFST_URL</span>
+              </div>
+              <div class="input-group">
+                <input type="text" class="input" id="cfg_CFST_URL" placeholder="https://cf.xiu2.xyz/url" />
+                <button type="button" class="btn btn-outline" onclick="setInput('CFST_URL','https://cf.xiu2.xyz/url')">默认</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>测速地址端口</span>
+                <span class="form-key">CFST_TP</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_TP" min="1" max="65535" placeholder="443" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TP','443')">443</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TP','80')">80</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2053')">2053</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2083')">2083</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2087')">2087</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2096')">2096</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TP','8443')">8443</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>下载测速时间 (单个IP最长时间/秒)</span>
+                <span class="form-key">CFST_DT</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_DT" min="1" max="120" placeholder="10" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_DT','5')">5 秒</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_DT','10')">10 秒 (默认)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_DT','15')">15 秒</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>测速线程数量 (最多 1000)</span>
+                <span class="form-key">CFST_N</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_N" min="1" max="1000" placeholder="200" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_N','100')">100</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_N','200')">200 (默认)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_N','500')">500</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>延迟测速次数</span>
+                <span class="form-key">CFST_T</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_T" min="1" max="50" placeholder="4" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_T','2')">2 次</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_T','4')">4 次 (默认)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_T','10')">10 次</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>下载测速数量</span>
+                <span class="form-key">CFST_DN</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_DN" min="1" max="200" placeholder="10" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_DN','5')">5 个</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_DN','10')">10 个 (默认)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_DN','20')">20 个</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>下载速度下限 (MB/s)</span>
+                <span class="form-key">CFST_SL</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_SL" min="0" step="0.5" placeholder="5" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_SL','0')">0 (不限速)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_SL','5')">5 MB/s (推荐)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_SL','10')">10 MB/s</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>平均延迟上限 (ms)</span>
+                <span class="form-key">CFST_TL</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_TL" min="1" max="9999" placeholder="300" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TL','200')">200 ms</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TL','300')">300 ms (推荐)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TL','500')">500 ms</button>
+              </div>
+            </div>
+
+            <div class="form-item" id="item_CFST_TLL">
+              <div class="form-label">
+                <span>平均延迟下限 (ms) <span class="disabled-tip">· 反代 IP 模式不生效</span></span>
+                <span class="form-key">CFST_TLL</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_TLL" min="0" max="2000" placeholder="0" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TLL','0')">0 ms (默认)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TLL','40')">40 ms (推荐过滤假墙)</button>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">
+                <span>丢包几率上限 (0.00 ~ 1.00)</span>
+                <span class="form-key">CFST_TLR</span>
+              </div>
+              <input type="number" class="input" id="cfg_CFST_TLR" min="0" max="1" step="0.05" placeholder="0.2" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TLR','0')">0 (零丢包)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TLR','0.2')">0.2 (推荐)</button>
+                <button type="button" class="preset-btn" onclick="setInput('CFST_TLR','1')">1.0</button>
+              </div>
+            </div>
+
+            <div class="form-item" id="item_httping_code">
+              <div class="form-label">
+                <span>有效状态代码 (仅 HTTPing) <span class="disabled-tip">· TCPing 模式不可用</span></span>
+                <span class="form-key">httping_code</span>
+              </div>
+              <input type="text" class="input" id="cfg_httping_code" placeholder="默认留空 (200 301 302)" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('httping_code','')">默认</button>
+                <button type="button" class="preset-btn" onclick="setInput('httping_code','200')">200</button>
+              </div>
+            </div>
+
+            <div class="form-item full-width" id="item_cfcolo">
+              <div class="form-label">
+                <span>匹配指定地区 (机场三字码，仅 HTTPing 可用) <span class="disabled-tip">· TCPing 模式不可用</span></span>
+                <span class="form-key">cfcolo</span>
+              </div>
+              <input type="text" class="input" id="cfg_cfcolo" placeholder="例如: HKG,KHH,NRT,LAX,SEA,SJC,FRA,MAD" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('cfcolo','')">所有地区 (默认)</button>
+                <button type="button" class="preset-btn" onclick="setInput('cfcolo','HKG,KHH,TPE')">港澳台 (HKG,KHH,TPE)</button>
+                <button type="button" class="preset-btn" onclick="setInput('cfcolo','NRT,KIX,ICN,SIN')">亚太 (NRT,KIX,ICN,SIN)</button>
+                <button type="button" class="preset-btn" onclick="setInput('cfcolo','LAX,SJC,SEA')">美西 (LAX,SJC,SEA)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Push Notifications -->
+        <div class="tab-pane" id="tab-push">
+          <div class="push-grid">
+            <!-- Telegram -->
+            <div class="sub-card">
+              <div class="sub-card-title">
+                <span>Telegram 机器人推送</span>
+                <span class="chip-key" id="pushStatus_tg">未配置</span>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>TG 机器人 Token</span><span class="form-key">telegramBotToken</span></div>
+                <div class="input-group">
+                  <input type="password" class="input" id="cfg_telegramBotToken" placeholder="123456789:ABCDEFG..." />
+                  <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_telegramBotToken', this)">显示</button>
+                </div>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>用户 ID 或频道 / 群 ID</span><span class="form-key">telegramBotUserId</span></div>
+                <input type="text" class="input" id="cfg_telegramBotUserId" placeholder="例如: 123456789" />
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>TG 推送代理域名</span><span class="form-key">Proxy_TG</span></div>
+                <input type="text" class="input" id="cfg_Proxy_TG" placeholder="留空默认 https://api.telegram.org" />
+              </div>
+            </div>
+
+            <!-- WeCom -->
+            <div class="sub-card">
+              <div class="sub-card-title">
+                <span>企业微信推送</span>
+                <span class="chip-key" id="pushStatus_wx">未配置</span>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>企业 ID</span><span class="form-key">CORPID</span></div>
+                <input type="text" class="input" id="cfg_CORPID" placeholder="填写企业微信 CORPID" />
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>应用 Secret</span><span class="form-key">SECRET</span></div>
+                <div class="input-group">
+                  <input type="password" class="input" id="cfg_SECRET" placeholder="填写应用 SECRET" />
+                  <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_SECRET', this)">显示</button>
+                </div>
+              </div>
+              <div class="form-grid" style="gap:10px;">
+                <div class="form-item">
+                  <div class="form-label"><span>AgentId</span><span class="form-key">AGENTID</span></div>
+                  <input type="text" class="input" id="cfg_AGENTID" placeholder="1000002" />
+                </div>
+                <div class="form-item">
+                  <div class="form-label"><span>成员 ID</span><span class="form-key">USERID</span></div>
+                  <input type="text" class="input" id="cfg_USERID" placeholder="不填默认推送全员" />
+                </div>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>企业微信推送代理域名</span><span class="form-key">Proxy_WX</span></div>
+                <input type="text" class="input" id="cfg_Proxy_WX" placeholder="留空默认 https://qyapi.weixin.qq.com" />
+              </div>
+            </div>
+
+            <!-- PushPlus -->
+            <div class="sub-card">
+              <div class="sub-card-title">
+                <span>PushPlus 推送</span>
+                <span class="chip-key" id="pushStatus_pp">未配置</span>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>Token</span><span class="form-key">PushPlusToken</span></div>
+                <div class="input-group">
+                  <input type="password" class="input" id="cfg_PushPlusToken" placeholder="填写 PushPlus token 码" />
+                  <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_PushPlusToken', this)">显示</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ServerChan -->
+            <div class="sub-card">
+              <div class="sub-card-title">
+                <span>Server 酱推送</span>
+                <span class="chip-key" id="pushStatus_sc">未配置</span>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>SendKey</span><span class="form-key">ServerSendKey</span></div>
+                <div class="input-group">
+                  <input type="password" class="input" id="cfg_ServerSendKey" placeholder="填写 Server 酱 SendKey" />
+                  <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_ServerSendKey', this)">显示</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PushDeer -->
+            <div class="sub-card">
+              <div class="sub-card-title">
+                <span>PushDeer 推送</span>
+                <span class="chip-key" id="pushStatus_pd">未配置</span>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>PushKey</span><span class="form-key">PushDeerPushKey</span></div>
+                <div class="input-group">
+                  <input type="password" class="input" id="cfg_PushDeerPushKey" placeholder="填写 PushDeer token 码" />
+                  <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_PushDeerPushKey', this)">显示</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Synology Chat -->
+            <div class="sub-card">
+              <div class="sub-card-title">
+                <span>Synology Chat 推送</span>
+                <span class="chip-key" id="pushStatus_syno">未配置</span>
+              </div>
+              <div class="form-item">
+                <div class="form-label"><span>Webhook URL</span><span class="form-key">Synology_Chat_URL</span></div>
+                <input type="text" class="input" id="cfg_Synology_Chat_URL" placeholder="填写群晖 Chat Webhook URL 地址" />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 3: CloudflareST SpeedTest Settings -->
-      <div class="tab-pane" id="tab-cfst">
-        <div class="form-grid">
-          <div class="form-item">
-            <div class="form-label">
-              <span>测速模式</span>
-              <span class="form-key">CFST_STM</span>
-            </div>
-            <div class="seg-group" data-field="CFST_STM">
-              <button type="button" class="seg-btn" data-val="" onclick="setSeg('CFST_STM','')">TCPing (默认留空)</button>
-              <button type="button" class="seg-btn" data-val="httping" onclick="setSeg('CFST_STM','httping')">HTTPing 模式</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>测速地址</span>
-              <span class="form-key">CFST_URL</span>
-            </div>
-            <div class="input-group">
-              <input type="text" class="input" id="cfg_CFST_URL" placeholder="https://cf.xiu2.xyz/url" />
-              <button type="button" class="btn btn-outline" onclick="setInput('CFST_URL','https://cf.xiu2.xyz/url')">默认</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>测速地址端口</span>
-              <span class="form-key">CFST_TP</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_TP" min="1" max="65535" placeholder="443" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TP','443')">443</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TP','80')">80</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2053')">2053</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2083')">2083</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2087')">2087</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TP','2096')">2096</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TP','8443')">8443</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>下载测速时间 (单个IP最长时间/秒)</span>
-              <span class="form-key">CFST_DT</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_DT" min="1" max="120" placeholder="10" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_DT','5')">5 秒</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_DT','10')">10 秒 (默认)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_DT','15')">15 秒</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>测速线程数量 (最多 1000)</span>
-              <span class="form-key">CFST_N</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_N" min="1" max="1000" placeholder="200" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_N','100')">100</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_N','200')">200 (默认)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_N','500')">500</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>延迟测速次数</span>
-              <span class="form-key">CFST_T</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_T" min="1" max="50" placeholder="4" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_T','2')">2 次</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_T','4')">4 次 (默认)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_T','10')">10 次</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>下载测速数量</span>
-              <span class="form-key">CFST_DN</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_DN" min="1" max="200" placeholder="10" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_DN','5')">5 个</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_DN','10')">10 个 (默认)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_DN','20')">20 个</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>下载速度下限 (MB/s)</span>
-              <span class="form-key">CFST_SL</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_SL" min="0" step="0.5" placeholder="5" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_SL','0')">0 (不限速)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_SL','5')">5 MB/s (推荐)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_SL','10')">10 MB/s</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>平均延迟上限 (ms)</span>
-              <span class="form-key">CFST_TL</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_TL" min="1" max="9999" placeholder="300" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TL','200')">200 ms</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TL','300')">300 ms (推荐)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TL','500')">500 ms</button>
-            </div>
-          </div>
-
-          <div class="form-item" id="item_CFST_TLL">
-            <div class="form-label">
-              <span>平均延迟下限 (ms) <span class="disabled-tip">· 反代 IP 模式不生效</span></span>
-              <span class="form-key">CFST_TLL</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_TLL" min="0" max="2000" placeholder="0" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TLL','0')">0 ms (默认)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TLL','40')">40 ms (推荐过滤假墙)</button>
-            </div>
-          </div>
-
-          <div class="form-item">
-            <div class="form-label">
-              <span>丢包几率上限 (0.00 ~ 1.00)</span>
-              <span class="form-key">CFST_TLR</span>
-            </div>
-            <input type="number" class="input" id="cfg_CFST_TLR" min="0" max="1" step="0.05" placeholder="0.2" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TLR','0')">0 (零丢包)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TLR','0.2')">0.2 (推荐)</button>
-              <button type="button" class="preset-btn" onclick="setInput('CFST_TLR','1')">1.0</button>
-            </div>
-          </div>
-
-          <div class="form-item" id="item_httping_code">
-            <div class="form-label">
-              <span>有效状态代码 (仅 HTTPing) <span class="disabled-tip">· TCPing 模式不可用</span></span>
-              <span class="form-key">httping_code</span>
-            </div>
-            <input type="text" class="input" id="cfg_httping_code" placeholder="默认留空 (200 301 302)" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('httping_code','')">默认</button>
-              <button type="button" class="preset-btn" onclick="setInput('httping_code','200')">200</button>
-            </div>
-          </div>
-
-          <div class="form-item full-width" id="item_cfcolo">
-            <div class="form-label">
-              <span>匹配指定地区 (机场三字码，仅 HTTPing 可用) <span class="disabled-tip">· TCPing 模式不可用</span></span>
-              <span class="form-key">cfcolo</span>
-            </div>
-            <input type="text" class="input" id="cfg_cfcolo" placeholder="例如: HKG,KHH,NRT,LAX,SEA,SJC,FRA,MAD" />
-            <div class="preset-row">
-              <button type="button" class="preset-btn" onclick="setInput('cfcolo','')">所有地区 (默认)</button>
-              <button type="button" class="preset-btn" onclick="setInput('cfcolo','HKG,KHH,TPE')">港澳台 (HKG,KHH,TPE)</button>
-              <button type="button" class="preset-btn" onclick="setInput('cfcolo','NRT,KIX,ICN,SIN')">亚太 (NRT,KIX,ICN,SIN)</button>
-              <button type="button" class="preset-btn" onclick="setInput('cfcolo','LAX,SJC,SEA')">美西 (LAX,SJC,SEA)</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 4: Push Notifications -->
-      <div class="tab-pane" id="tab-push">
-        <div class="push-grid">
-          <!-- Telegram -->
-          <div class="sub-card">
-            <div class="sub-card-title">
-              <span>✈️ TG 推送设置</span>
-              <span class="form-key">填写即开启</span>
-            </div>
-            <div class="form-item">
-              <div class="form-label"><span>TG 机器人 token</span><span class="form-key">telegramBotToken</span></div>
-              <div class="input-group">
-                <input type="password" class="input" id="cfg_telegramBotToken" placeholder="123456789:ABCDEFG..." />
-                <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_telegramBotToken')">显示</button>
-              </div>
-            </div>
-            <div class="form-item">
-              <div class="form-label"><span>用户 ID 或频道、群 ID</span><span class="form-key">telegramBotUserId</span></div>
-              <input type="text" class="input" id="cfg_telegramBotUserId" placeholder="例如: 123456789" />
-            </div>
-            <div class="form-item">
-              <div class="form-label"><span>TG 推送代理域名</span><span class="form-key">Proxy_TG</span></div>
-              <input type="text" class="input" id="cfg_Proxy_TG" placeholder="留空默认 https://api.telegram.org" />
-            </div>
-          </div>
-
-          <!-- WeCom -->
-          <div class="sub-card">
-            <div class="sub-card-title">
-              <span>💼 企业微信推送设置</span>
-              <span class="form-key">填写即开启</span>
-            </div>
-            <div class="form-item">
-              <div class="form-label"><span>企业 ID</span><span class="form-key">CORPID</span></div>
-              <input type="text" class="input" id="cfg_CORPID" placeholder="填写企业微信 CORPID" />
-            </div>
-            <div class="form-item">
-              <div class="form-label"><span>应用 Secret</span><span class="form-key">SECRET</span></div>
-              <div class="input-group">
-                <input type="password" class="input" id="cfg_SECRET" placeholder="填写应用 SECRET" />
-                <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_SECRET')">显示</button>
-              </div>
-            </div>
-            <div class="form-grid" style="gap:10px;">
-              <div class="form-item">
-                <div class="form-label"><span>AgentId</span><span class="form-key">AGENTID</span></div>
-                <input type="text" class="input" id="cfg_AGENTID" placeholder="1000002" />
-              </div>
-              <div class="form-item">
-                <div class="form-label"><span>成员 ID</span><span class="form-key">USERID</span></div>
-                <input type="text" class="input" id="cfg_USERID" placeholder="不填默认推送全员" />
-              </div>
-            </div>
-            <div class="form-item">
-              <div class="form-label"><span>企业微信推送代理域名</span><span class="form-key">Proxy_WX</span></div>
-              <input type="text" class="input" id="cfg_Proxy_WX" placeholder="留空默认 https://qyapi.weixin.qq.com" />
-            </div>
-          </div>
-
-          <!-- PushPlus -->
-          <div class="sub-card">
-            <div class="sub-card-title">
-              <span>🔔 PushPlus 设置</span>
-              <span class="form-key">PushPlusToken</span>
-            </div>
-            <div class="form-item">
-              <div class="input-group">
-                <input type="password" class="input" id="cfg_PushPlusToken" placeholder="填写 PushPlus token 码" />
-                <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_PushPlusToken')">显示</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- ServerChan -->
-          <div class="sub-card">
-            <div class="sub-card-title">
-              <span>📨 Server 酱推送设置</span>
-              <span class="form-key">ServerSendKey</span>
-            </div>
-            <div class="form-item">
-              <div class="input-group">
-                <input type="password" class="input" id="cfg_ServerSendKey" placeholder="填写 Server 酱 SendKey" />
-                <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_ServerSendKey')">显示</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- PushDeer -->
-          <div class="sub-card">
-            <div class="sub-card-title">
-              <span>🦌 PushDeer 推送设置</span>
-              <span class="form-key">PushDeerPushKey</span>
-            </div>
-            <div class="form-item">
-              <div class="input-group">
-                <input type="password" class="input" id="cfg_PushDeerPushKey" placeholder="填写 PushDeer token 码" />
-                <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_PushDeerPushKey')">显示</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Synology Chat -->
-          <div class="sub-card">
-            <div class="sub-card-title">
-              <span>💬 Synology Chat 推送</span>
-              <span class="form-key">Synology_Chat_URL</span>
-            </div>
-            <div class="form-item">
-              <input type="text" class="input" id="cfg_Synology_Chat_URL" placeholder="填写群晖 Chat Webhook URL 地址" />
-            </div>
-          </div>
-        </div>
+      <div class="config-footer">
+        <span class="config-footer-note" id="configPathFooter">配置文件: config.conf</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSaveFooter" onclick="saveConfig()">
+          保存当前配置
+        </button>
       </div>
     </section>
   </main>
@@ -1397,8 +2146,13 @@
     let currentConfig = { hostname: [] };
     let autoScroll = true;
     let wasRunning = false;
+    let latestLogs = [];
+    let currentBestIp = "";
 
-    // Theme Setup: 默认跟随系统；点击按钮为手动覆盖，系统主题变化时恢复跟随系统
+    const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    // Theme Setup: follow system by default, allow instant manual toggle
     const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
     function systemTheme() {
@@ -1406,12 +2160,13 @@
     }
 
     function initTheme() {
-      localStorage.removeItem("cfddns_theme"); // 清理旧版本保存的固定主题
-      const override = localStorage.getItem("cfddns_theme_override");
+      try { localStorage.removeItem("cfddns_theme"); } catch (e) {}
+      let override = null;
+      try { override = localStorage.getItem("cfddns_theme_override"); } catch (e) {}
       applyTheme(override || systemTheme());
       if (darkMQ) {
         const onChange = () => {
-          localStorage.removeItem("cfddns_theme_override");
+          try { localStorage.removeItem("cfddns_theme_override"); } catch (e) {}
           applyTheme(systemTheme());
         };
         if (darkMQ.addEventListener) darkMQ.addEventListener("change", onChange);
@@ -1422,18 +2177,22 @@
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       const iconEl = document.getElementById("themeIcon");
-      iconEl.textContent = theme === "dark" ? "☀️" : "🌙";
+      if (iconEl) iconEl.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
     }
 
     function toggleTheme() {
-      const curr = document.documentElement.getAttribute("data-theme") || "light";
+      const root = document.documentElement;
+      const curr = root.getAttribute("data-theme") || "light";
       const next = curr === "dark" ? "light" : "dark";
-      if (next === systemTheme()) {
-        localStorage.removeItem("cfddns_theme_override");
-      } else {
-        localStorage.setItem("cfddns_theme_override", next);
-      }
+      root.classList.add("theme-flip");
+      try {
+        if (next === systemTheme()) localStorage.removeItem("cfddns_theme_override");
+        else localStorage.setItem("cfddns_theme_override", next);
+      } catch (e) {}
       applyTheme(next);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => root.classList.remove("theme-flip"));
+      });
     }
 
     function showToast(msg) {
@@ -1447,8 +2206,9 @@
     function switchTab(tabId, btnEl) {
       document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      btnEl.classList.add("active");
+      const pane = document.getElementById(tabId);
+      if (pane) pane.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
     }
 
     function setSeg(field, value, skipConstraints) {
@@ -1459,9 +2219,9 @@
         });
       });
       if (!skipConstraints) applyConstraints();
+      updateConfigDerivedUI();
     }
 
-    // 将某个表单区域置灰并禁止编辑
     function setDisabled(id, disabled) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1472,14 +2232,14 @@
       });
     }
 
-    // 根据当前选择的模式，自动把冲突的选项置灰
+    // Apply mutual-exclusion rules matching backend runtime logic
     function applyConstraints() {
       const c = currentConfig;
 
-      // 1. 关闭定时 → Cron 表达式不可编辑
+      // 1. Disable timing input when AUTO_RUN is off
       setDisabled("item_TIMING", String(c.AUTO_RUN) !== "true");
 
-      // 2. 反代 IP 只支持 IPv4 (脚本中反代优先于 IPv6)
+      // 2. Proxy IP only supports IPv4
       const prOn = String(c.IP_PR_IP || "0") !== "0";
       if (prOn && c.IP_ADDR !== "ipv4") setSeg("IP_ADDR", "ipv4", true);
       setDisabled("item_IP_ADDR", prOn);
@@ -1487,15 +2247,15 @@
       if (v6On && String(c.IP_PR_IP || "0") !== "0") setSeg("IP_PR_IP", "0", true);
       setDisabled("item_IP_PR_IP", v6On);
 
-      // 3. 反代 IP 模式下 cfst 不使用 -tll 参数
+      // 3. Proxy IP skips -tll in cfst
       setDisabled("item_CFST_TLL", prOn);
 
-      // 4. TCPing 模式下 HTTPing 专属参数不可用
+      // 4. HTTPing-only parameters disabled in TCPing mode
       const httping = !!c.CFST_STM;
       setDisabled("item_httping_code", !httping);
       setDisabled("item_cfcolo", !httping);
 
-      // 5. 一域名多 IP 未开启 → 数量不可编辑
+      // 5. MULTI_IP_NUM disabled unless MULTI_IP is true
       setDisabled("item_MULTI_IP_NUM", String(c.MULTI_IP) !== "true");
     }
 
@@ -1504,28 +2264,38 @@
       if (el) {
         el.value = value;
         currentConfig[field] = value;
+        updateConfigDerivedUI();
       }
     }
 
-    function togglePwd(id) {
+    function togglePwd(id, btn) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.type = el.type === "password" ? "text" : "password";
+      const hidden = el.type === "password";
+      el.type = hidden ? "text" : "password";
+      if (btn) btn.textContent = hidden ? "隐藏" : "显示";
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function renderHostnameTags() {
       const box = document.getElementById("hostnameTags");
       const list = Array.isArray(currentConfig.hostname) ? currentConfig.hostname : [];
       if (list.length === 0) {
-        box.innerHTML = `<span style="color:var(--text-secondary);font-size:12.5px;">暂未添加域名，请在下方输入框输入域名并点击“+ 添加域名”</span>`;
-        return;
+        box.innerHTML = `<span style="color:var(--text-tertiary);font-size:12.5px;">暂未添加域名，请在下方输入框输入域名并点击“+ 添加域名”</span>`;
+      } else {
+        box.innerHTML = list.map((h, idx) => `
+          <span class="tag-chip">
+            <span>${escapeHtml(h)}</span>
+            <button type="button" class="tag-remove" onclick="removeHostname(${idx})" title="移除域名">×</button>
+          </span>
+        `).join("");
       }
-      box.innerHTML = list.map((h, idx) => `
-        <span class="tag-chip">
-          <span>${escapeHtml(h)}</span>
-          <button type="button" class="tag-remove" onclick="removeHostname(${idx})" title="移除域名">×</button>
-        </span>
-      `).join("");
+      updateConfigDerivedUI();
     }
 
     function addHostname() {
@@ -1549,10 +2319,75 @@
       renderHostnameTags();
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function valOf(id) {
+      const el = document.getElementById("cfg_" + id);
+      return el ? el.value.trim() : String(currentConfig[id] || "").trim();
+    }
+
+    function setPushBadge(elId, active) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = active ? "已配置" : "未配置";
+      el.className = active ? "chip-key chip-accent" : "chip-key";
+    }
+
+    function updateConfigDerivedUI() {
+      const c = currentConfig || {};
+      const pr = String(c.IP_PR_IP || "0");
+      const ipVer = pr !== "0" ? `IPv4 反代${pr}` : (c.IP_ADDR === "ipv6" ? "IPv6 优选" : "IPv4 优选");
+      const stm = c.CFST_STM ? "HTTPing" : "TCPing";
+      const modeBadge = document.getElementById("workModeBadge");
+      if (modeBadge) modeBadge.textContent = `${ipVer} · ${stm}`;
+
+      const hostsBadge = document.getElementById("hostsSyncBadge");
+      const hostsOn = String(c.IP_TO_HOSTS) === "true";
+      if (hostsBadge) {
+        hostsBadge.textContent = hostsOn ? "Hosts: 开" : "Hosts: 关";
+        hostsBadge.className = hostsOn ? "chip-key chip-success" : "chip-key";
+      }
+
+      const hosts = Array.isArray(c.hostname) ? c.hostname : [];
+      const multiSuffix = String(c.MULTI_IP) === "true" ? ` · 多IP(${valOf("MULTI_IP_NUM") || 3})` : "";
+      const domainCountEl = document.getElementById("domainCountText");
+      const domainPreviewEl = document.getElementById("domainPreviewText");
+      if (domainCountEl) {
+        domainCountEl.textContent = `${hosts.length} 个域名${hosts.length > 0 ? multiSuffix : ""}`;
+      }
+      if (domainPreviewEl) {
+        if (hosts.length === 0) {
+          domainPreviewEl.textContent = hostsOn ? "仅更新本地 Hosts（未填 DDNS 域名）" : "未填写域名，请在配置中心添加";
+        } else {
+          const head = hosts.slice(0, 2).join(", ");
+          domainPreviewEl.textContent = hosts.length > 2 ? `${head} 等 +${hosts.length - 2}` : head;
+        }
+      }
+
+      setPushBadge("pushStatus_tg", !!(valOf("telegramBotToken") && valOf("telegramBotUserId")));
+      setPushBadge("pushStatus_wx", !!(valOf("CORPID") && valOf("SECRET")));
+      setPushBadge("pushStatus_pp", !!valOf("PushPlusToken"));
+      setPushBadge("pushStatus_sc", !!valOf("ServerSendKey"));
+      setPushBadge("pushStatus_pd", !!valOf("PushDeerPushKey"));
+      setPushBadge("pushStatus_syno", !!valOf("Synology_Chat_URL"));
+    }
+
+    function renderSignalMeter(activeCells, labelText) {
+      const bar = document.getElementById("bestSignalBar");
+      const label = document.getElementById("bestQualityLabel");
+      if (label) label.textContent = labelText;
+      if (!bar) return;
+      const total = 18;
+      let html = "";
+      for (let i = 0; i < total; i++) {
+        let cls = "nixie-cell";
+        if (i < activeCells) {
+          if (i >= 14) cls += " lvl-4";
+          else if (i >= 9) cls += " lvl-3";
+          else if (i >= 4) cls += " lvl-2";
+          else cls += " lvl-1";
+        }
+        html += `<span class="${cls}"></span>`;
+      }
+      bar.innerHTML = html;
     }
 
     async function loadConfig() {
@@ -1577,6 +2412,7 @@
 
         renderHostnameTags();
         applyConstraints();
+        updateConfigDerivedUI();
       } catch (e) {
         console.error("Failed to load config:", e);
       }
@@ -1611,16 +2447,17 @@
             }
             renderHostnameTags();
             applyConstraints();
+            updateConfigDerivedUI();
           }
-          showToast("✅ " + (json.message || "配置已保存"));
+          showToast(json.message || "配置已保存");
           fetchLogsAndStatus();
           return true;
         } else {
-          showToast("❌ " + (json.message || "保存失败"));
+          showToast("保存失败: " + (json.message || "请检查参数"));
           return false;
         }
       } catch (e) {
-        showToast("❌ 网络请求异常");
+        showToast("网络请求异常");
         return false;
       }
     }
@@ -1631,10 +2468,10 @@
       try {
         const res = await fetch("/api/start", { method: "POST" });
         const json = await res.json();
-        showToast(json.ok ? "🚀 " + json.message : "⚠️ " + json.message);
+        showToast(json.message || (json.ok ? "任务已开始运行" : "启动失败"));
         fetchLogsAndStatus();
       } catch (e) {
-        showToast("❌ 启动任务请求失败");
+        showToast("启动任务请求失败");
       }
     }
 
@@ -1642,17 +2479,20 @@
       try {
         const res = await fetch("/api/stop", { method: "POST" });
         const json = await res.json();
-        showToast(json.ok ? "🛑 " + json.message : "⚠️ " + json.message);
+        showToast(json.message || (json.ok ? "已停止任务" : "操作失败"));
         fetchLogsAndStatus();
       } catch (e) {
-        showToast("❌ 停止任务请求失败");
+        showToast("停止任务请求失败");
       }
     }
 
     async function clearLogs() {
       try {
         await fetch("/api/logs/clear", { method: "POST" });
-        document.getElementById("logBox").innerHTML = `<span style="color:#6b7280;">日志已清空</span>`;
+        latestLogs = [];
+        window._lastRenderedLogsKey = "__CLEARED__";
+        document.getElementById("logBox").innerHTML = `<span class="log-empty">日志已清空</span>`;
+        document.getElementById("logCountBadge").textContent = "0 行";
       } catch (e) {}
     }
 
@@ -1666,6 +2506,7 @@
       const dot = document.getElementById("statusDot");
       const statusText = document.getElementById("statusText");
       const phaseText = document.getElementById("phaseText");
+      const engineMeta = document.getElementById("engineMetaText");
       const pidBadge = document.getElementById("pidBadge");
       const btnStart = document.getElementById("btnStart");
       const btnStop = document.getElementById("btnStop");
@@ -1674,32 +2515,50 @@
       if (st.running) {
         dot.classList.add("dot-running");
         statusText.textContent = `运行中 (${st.duration || 0}s)`;
-        pidBadge.textContent = st.pid ? `PID: ${st.pid}` : "";
+        pidBadge.textContent = st.pid ? `PID ${st.pid}` : "ACTIVE";
+        pidBadge.className = "chip-key chip-accent";
+        engineMeta.textContent = st.phase || "正在执行测速与 DDNS 同步";
         btnStart.disabled = true;
         btnStop.disabled = false;
       } else if (st.status === "stopped") {
         dot.classList.add("dot-stopped");
         statusText.textContent = "已手动停止";
-        pidBadge.textContent = "";
+        pidBadge.textContent = "STOPPED";
+        pidBadge.className = "chip-key";
+        engineMeta.textContent = st.end_time ? `终止于 ${st.end_time}` : "等待下次启动";
         btnStart.disabled = false;
         btnStop.disabled = true;
       } else if (st.status === "error") {
         dot.classList.add("dot-error");
         statusText.textContent = "运行异常";
-        pidBadge.textContent = "";
+        pidBadge.textContent = "ERROR";
+        pidBadge.className = "chip-key";
+        engineMeta.textContent = st.phase || "请查看运行日志排查异常";
         btnStart.disabled = false;
         btnStop.disabled = true;
       } else {
         dot.classList.add("dot-idle");
         statusText.textContent = "空闲待命";
-        pidBadge.textContent = "";
+        pidBadge.textContent = "READY";
+        pidBadge.className = "chip-key chip-success";
+        engineMeta.textContent = st.end_time ? `完成于 ${st.end_time}` : "等待手动或定时触发";
         btnStart.disabled = false;
         btnStop.disabled = true;
       }
 
       phaseText.textContent = st.phase || "空闲待命";
       document.getElementById("timingDisplay").textContent = st.timing || "未设置";
-      document.getElementById("autoRunBadge").textContent = st.auto_run ? "定时: 开启" : "定时: 关闭";
+      const autoBadge = document.getElementById("autoRunBadge");
+      autoBadge.textContent = st.auto_run ? "定时: 开启" : "定时: 关闭";
+      autoBadge.className = st.auto_run ? "chip-key chip-accent" : "chip-key";
+
+      const nextRunEl = document.getElementById("nextRunText");
+      if (st.auto_run && st.next_run) {
+        nextRunEl.textContent = `下次执行: ${st.next_run}`;
+      } else {
+        nextRunEl.textContent = st.auto_run ? "等待计算下次执行时间" : "当前为手动触发模式";
+      }
+
       document.getElementById("lastRunText").textContent = st.start_time
         ? `上次启动: ${st.start_time}`
         : "上次启动: 暂无记录";
@@ -1711,6 +2570,9 @@
       if (st.data_dir) {
         document.getElementById("configPathBadge").textContent = st.data_dir;
       }
+      if (st.config_path) {
+        document.getElementById("configPathFooter").textContent = `配置文件: ${st.config_path}`;
+      }
       if (st.platform) {
         const ver = st.version ? ` ${st.version}` : "";
         document.getElementById("platformBadge").textContent = `cfst · ${st.platform}${ver}`;
@@ -1719,10 +2581,10 @@
       const envEl = document.getElementById("envStatusText");
       if (st.cfst_ready) {
         envEl.textContent = "cfst 已就绪";
-        envEl.style.color = "var(--success)";
+        envEl.style.color = "var(--success-text)";
       } else {
         envEl.textContent = "待初始化";
-        envEl.style.color = "var(--warning)";
+        envEl.style.color = "var(--warning-text)";
       }
 
       if (wasRunning && !st.running) {
@@ -1733,13 +2595,13 @@
 
     function formatLogLine(line) {
       const esc = escapeHtml(line);
-      if (line.includes("成功") || line.includes("验证成功") || line.includes("初始化完成")) {
+      if (line.includes("成功") || line.includes("验证成功") || line.includes("初始化完成") || line.includes("执行完成")) {
         return `<div class="log-line log-ok">${esc}</div>`;
       }
-      if (line.includes("错误") || line.includes("失败") || line.includes("未配置！！！")) {
+      if (line.includes("错误") || line.includes("失败") || line.includes("未配置！！！") || line.includes("[错误]")) {
         return `<div class="log-line log-err">${esc}</div>`;
       }
-      if (line.includes("[停止]") || line.includes("跳过")) {
+      if (line.includes("[停止]") || line.includes("跳过") || line.includes("[警告]")) {
         return `<div class="log-line log-warn">${esc}</div>`;
       }
       if (line.includes(">>>") || line.includes("[测速进度]") || line.includes("测速完毕") || line.includes("正在更新")) {
@@ -1756,20 +2618,43 @@
         const { lines, status } = json.data;
         updateStatusUI(status);
 
+        latestLogs = Array.isArray(lines) ? lines : [];
+        document.getElementById("logCountBadge").textContent = `${latestLogs.length} 行`;
+
         const logBox = document.getElementById("logBox");
-        const nextKey = !lines || lines.length === 0 ? "__EMPTY__" : lines.join("\n");
+        const nextKey = latestLogs.length === 0 ? "__EMPTY__" : latestLogs.join("\n");
         if (window._lastRenderedLogsKey !== nextKey) {
           window._lastRenderedLogsKey = nextKey;
-          if (!lines || lines.length === 0) {
-            logBox.innerHTML = `<span style="color:#6b7280;">暂无运行日志，点击上方“▶ 开始运行”启动优选 IP 与 DDNS 更新...</span>`;
+          if (latestLogs.length === 0) {
+            logBox.innerHTML = `<span class="log-empty">暂无运行日志，点击上方“开始运行”启动优选 IP 与 DDNS 更新...</span>`;
           } else {
-            logBox.innerHTML = lines.map(formatLogLine).join("");
+            logBox.innerHTML = latestLogs.map(formatLogLine).join("");
             if (autoScroll) {
               logBox.scrollTop = logBox.scrollHeight;
             }
           }
         }
       } catch (e) {}
+    }
+
+    function latencyBadgeClass(latStr) {
+      const n = parseFloat(latStr);
+      if (isNaN(n)) return "";
+      if (n <= 120) return "badge-lat-ok";
+      if (n <= 240) return "badge-lat-warn";
+      return "badge-lat-bad";
+    }
+
+    function computeQualityScore(best) {
+      const spd = parseFloat(best.speed);
+      const lat = parseFloat(best.latency);
+      if (isNaN(spd) && isNaN(lat)) return { cells: 10, label: "已测速" };
+      let score = 0;
+      if (!isNaN(spd)) score += Math.min(12, Math.round(spd / 2.2));
+      if (!isNaN(lat)) score += lat <= 90 ? 6 : lat <= 160 ? 4 : lat <= 250 ? 2 : 1;
+      const cells = Math.max(3, Math.min(18, score));
+      const tier = cells >= 15 ? "极佳" : cells >= 10 ? "优良" : cells >= 6 ? "可用" : "一般";
+      return { cells, label: `${tier} · 排名 #1` };
     }
 
     async function fetchResults() {
@@ -1780,35 +2665,53 @@
         const { updated_at, items } = json.data;
         const wrap = document.getElementById("resultTableWrap");
         const updatedEl = document.getElementById("resultUpdatedAt");
-        updatedEl.textContent = updated_at ? `更新于 ${updated_at}` : "";
+        updatedEl.textContent = updated_at ? `更新于 ${updated_at}` : "未更新";
 
+        const copyBtn = document.getElementById("btnCopyBestIp");
         if (!items || items.length === 0) {
-          wrap.innerHTML = `<div class="empty-state">暂无优选 IP 结果，请点击“▶ 开始运行”执行测速</div>`;
+          currentBestIp = "";
+          if (copyBtn) copyBtn.disabled = true;
+          wrap.innerHTML = `<div class="empty-state">暂无优选 IP 结果，请点击上方“开始运行”执行测速</div>`;
           document.getElementById("bestIpText").textContent = "暂无数据";
           document.getElementById("bestSpeedText").textContent = "点击“开始运行”获取优选结果";
-          document.getElementById("bestColoBadge").textContent = "";
+          document.getElementById("bestColoBadge").textContent = "#1 待测";
+          document.getElementById("bestSpeedVal").textContent = "--";
+          document.getElementById("bestLatencyVal").textContent = "--";
+          document.getElementById("bestLossVal").textContent = "--";
+          renderSignalMeter(0, "等待测速结果");
           return;
         }
 
         const best = items[0];
-        document.getElementById("bestIpText").textContent = best.ip;
+        currentBestIp = best.ip || "";
+        if (copyBtn) copyBtn.disabled = !currentBestIp;
+        document.getElementById("bestIpText").textContent = best.ip || "未知";
         document.getElementById("bestSpeedText").textContent = `速度: ${best.speed} MB/s | 延迟: ${best.latency} ms`;
         document.getElementById("bestColoBadge").textContent = best.colo ? best.colo : "#1 最优";
+        document.getElementById("bestSpeedVal").textContent = best.speed ? `${best.speed} MB/s` : "--";
+        document.getElementById("bestLatencyVal").textContent = best.latency ? `${best.latency} ms` : "--";
+        document.getElementById("bestLossVal").textContent = best.loss || "0.00";
+        const q = computeQualityScore(best);
+        renderSignalMeter(q.cells, q.label);
 
-        const rowsHtml = items.map(item => `
-          <tr>
-            <td><span class="badge badge-rank">#${item.rank}</span></td>
-            <td style="font-family:monospace;font-weight:600;">
-              ${escapeHtml(item.ip)}
-              <button class="preset-btn" style="margin-left:6px;padding:1px 6px;" onclick="copyIp('${escapeHtml(item.ip)}')">复制</button>
-            </td>
-            <td>${escapeHtml(item.sent)} / ${escapeHtml(item.recv)}</td>
-            <td>${escapeHtml(item.loss)}</td>
-            <td>${escapeHtml(item.latency)} ms</td>
-            <td><span class="badge badge-speed">${escapeHtml(item.speed)} MB/s</span></td>
-            <td>${escapeHtml(item.colo || "-")}</td>
-          </tr>
-        `).join("");
+        const rowsHtml = items.map(item => {
+          const rankClass = Number(item.rank) === 1 ? "badge-rank-top" : "badge-rank";
+          const latClass = latencyBadgeClass(item.latency);
+          return `
+            <tr>
+              <td><span class="badge ${rankClass}">#${escapeHtml(item.rank)}</span></td>
+              <td style="font-family:var(--font-mono);font-weight:700;">
+                ${escapeHtml(item.ip)}
+                <button type="button" class="copy-mini-btn" data-ip="${escapeHtml(item.ip)}" onclick="copyIp(this.dataset.ip)">复制</button>
+              </td>
+              <td style="font-family:var(--font-mono);color:var(--text-secondary);">${escapeHtml(item.sent)} / ${escapeHtml(item.recv)}</td>
+              <td style="font-family:var(--font-mono);">${escapeHtml(item.loss)}</td>
+              <td><span class="badge ${latClass}">${escapeHtml(item.latency)} ms</span></td>
+              <td><span class="badge badge-speed">${escapeHtml(item.speed)} MB/s</span></td>
+              <td style="font-family:var(--font-mono);color:var(--text-secondary);">${escapeHtml(item.colo || "-")}</td>
+            </tr>
+          `;
+        }).join("");
 
         wrap.innerHTML = `
           <table>
@@ -1847,17 +2750,45 @@
       return ok;
     }
 
-    function copyIp(ip) {
+    function copyText(text, successMsg) {
+      if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ip)
-          .then(() => showToast("📋 已复制 IP: " + ip))
-          .catch(() => showToast(fallbackCopyText(ip) ? "📋 已复制 IP: " + ip : "IP: " + ip));
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => showToast(fallbackCopyText(text) ? successMsg : text));
       } else {
-        showToast(fallbackCopyText(ip) ? "📋 已复制 IP: " + ip : "IP: " + ip);
+        showToast(fallbackCopyText(text) ? successMsg : text);
       }
     }
 
+    function copyIp(ip) {
+      copyText(ip, "已复制 IP: " + ip);
+    }
+
+    function copyBestIp() {
+      if (currentBestIp) copyIp(currentBestIp);
+    }
+
+    function copyLogs() {
+      if (!latestLogs || latestLogs.length === 0) {
+        showToast("暂无日志可复制");
+        return;
+      }
+      copyText(latestLogs.join("\n"), `已复制 ${latestLogs.length} 行日志`);
+    }
+
+    // Bind live updates on push notification fields so channel badges stay current while typing
+    [
+      "telegramBotToken", "telegramBotUserId", "PushPlusToken",
+      "ServerSendKey", "PushDeerPushKey", "CORPID", "SECRET",
+      "Synology_Chat_URL", "MULTI_IP_NUM"
+    ].forEach(f => {
+      const el = document.getElementById("cfg_" + f);
+      if (el) el.addEventListener("input", updateConfigDerivedUI);
+    });
+
     // Initialize
+    renderSignalMeter(0, "等待测速结果");
     initTheme();
     loadConfig();
     fetchLogsAndStatus();
