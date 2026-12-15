@@ -63,6 +63,7 @@
       --shadow-card-hover: 0 6px 16px -4px rgba(0, 0, 0, 0.07);
       --spotlight-glow: radial-gradient(circle at 100% 0%, rgba(255, 119, 0, 0.10), transparent 58%);
       --nixie-off: rgba(24, 24, 27, 0.08);
+      --logo-color: #18181b;
     }
 
     :root[data-theme="dark"] {
@@ -122,6 +123,7 @@
       --shadow-card-hover: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
       --spotlight-glow: radial-gradient(circle at 100% 0%, rgba(255, 119, 0, 0.14), transparent 60%);
       --nixie-off: rgba(255, 255, 255, 0.06);
+      --logo-color: #f4f4f5;
     }
 
     :root {
@@ -213,21 +215,19 @@
     }
 
     .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--accent-surface);
-      border: 1px solid var(--accent-border);
+      width: auto;
+      height: 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      color: var(--accent);
+      color: var(--logo-color);
+      transition: color 160ms ease;
     }
 
-    .brand-icon svg {
-      width: 19px;
-      height: 19px;
+    .brand-icon .logo {
+      height: 26px;
+      width: auto;
       display: block;
     }
 
@@ -381,7 +381,7 @@
     /* Main Stack & Shell Trays (CFSM-SAO inspired outer shell -> inner cards) */
     main.container {
       padding-top: 22px;
-      padding-bottom: 48px;
+      padding-bottom: 28px;
       display: flex;
       flex-direction: column;
       gap: 22px;
@@ -1280,6 +1280,62 @@
       min-width: 0;
     }
 
+    /* Footer */
+    .site-footer {
+      margin-top: 4px;
+      padding: 18px 0 30px;
+      border-top: 1px solid var(--border);
+      color: var(--text-tertiary);
+      font-size: 12.5px;
+    }
+
+    .site-footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-powered {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .footer-logo {
+      height: 15px;
+      width: auto;
+      display: block;
+      color: var(--logo-color);
+      opacity: 0.85;
+      transition: color 160ms ease;
+    }
+
+    .site-footer a {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .site-footer a:hover {
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-sep {
+      opacity: 0.45;
+    }
+
+    .footer-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1330,12 +1386,24 @@
       .brand-sub {
         display: none;
       }
-      .brand-title {
-        font-size: 16px;
-      }
       .brand-icon {
-        width: 28px;
-        height: 28px;
+        width: auto;
+        height: 22px;
+      }
+      .brand-icon .logo {
+        height: 21px;
+      }
+      .site-footer {
+        padding: 14px 0 24px;
+        font-size: 12px;
+      }
+      .site-footer-inner {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .footer-powered {
+        justify-content: center;
       }
       .btn-text-full {
         display: none;
@@ -1425,8 +1493,8 @@
     <div class="container navbar-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"/>
+          <svg class="logo" viewBox="0 0 445 362" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M170.3 128.8 A57 57 0 1 1 160.6 80.8 L238 184 A115 115 0 0 0 301.6 226.4 L246 282 L246 359 L395.4 209.6 A115 115 0 1 0 235.7 49.2 L274.7 101.2 A57 57 0 1 1 284.4 149.2 L207 46 A115 115 0 1 0 209.3 180.8 Z"/>
           </svg>
         </div>
         <span class="brand-title">CloudFastDDNS</span>
@@ -2125,6 +2193,22 @@
     </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <div class="footer-powered">
+        <svg class="logo footer-logo" viewBox="0 0 445 362" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill="currentColor" d="M170.3 128.8 A57 57 0 1 1 160.6 80.8 L238 184 A115 115 0 0 0 301.6 226.4 L246 282 L246 359 L395.4 209.6 A115 115 0 1 0 235.7 49.2 L274.7 101.2 A57 57 0 1 1 284.4 149.2 L207 46 A115 115 0 1 0 209.3 180.8 Z"/>
+        </svg>
+        <span>Powered by <a href="https://github.com/xbajiu/CloudFastDDNS" target="_blank" rel="noopener noreferrer">CloudFastDDNS</a></span>
+        <span class="footer-sep">·</span>
+        <span>SpeedTest by <a href="https://github.com/XIU2/CloudflareSpeedTest" target="_blank" rel="noopener noreferrer">CloudflareSpeedTest</a></span>
+        <span class="footer-sep">·</span>
+        <span>Edge DNS by Cloudflare</span>
+      </div>
+      <span class="footer-meta" id="footerMeta">Go Single Binary · Cloudflare Edge DDNS</span>
+    </div>
+  </footer>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -2576,6 +2660,10 @@
       if (st.platform) {
         const ver = st.version ? ` ${st.version}` : "";
         document.getElementById("platformBadge").textContent = `cfst · ${st.platform}${ver}`;
+        const footerMeta = document.getElementById("footerMeta");
+        if (footerMeta) {
+          footerMeta.textContent = `CloudFastDDNS${ver} · ${st.platform}`;
+        }
       }
 
       const envEl = document.getElementById("envStatusText");
