@@ -1,4 +1,11 @@
-# 🐳 CloudFastDDNS Docker 版
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.svg">
+    <img alt="CloudFastDDNS" src="assets/logo-light.svg" height="30" align="absmiddle">
+  </picture>
+  &nbsp;CloudFastDDNS Docker 版
+</h1>
 
 > 📌 **分支说明**：
 > - `docker`（当前）：多架构 Docker 容器版（`xbajiu/cfstddns`，`linux/amd64`、`linux/arm64`、`linux/arm/v7`）
