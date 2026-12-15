@@ -12,9 +12,27 @@ import (
 	"github.com/xbajiu/CloudFastDDNS/internal/engine"
 )
 
+var faviconSVG = []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -66 493 493"><style>path{fill:#18181b}@media(prefers-color-scheme:dark){path{fill:#f4f4f5}}</style><path d="M170.3 128.8 A57 57 0 1 1 160.6 80.8 L238 184 A115 115 0 0 0 301.6 226.4 L246 282 L246 359 L395.4 209.6 A115 115 0 1 0 235.7 49.2 L274.7 101.2 A57 57 0 1 1 284.4 149.2 L207 46 A115 115 0 1 0 209.3 180.8 Z"/></svg>`)
+
 // NewHandler creates the HTTP router serving the embedded Web UI and REST API.
 func NewHandler(eng *engine.Engine) http.Handler {
 	mux := http.NewServeMux()
+
+	serveFavicon := func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.WriteHeader(http.StatusOK)
+		if r.Method != http.MethodHead {
+			_, _ = w.Write(faviconSVG)
+		}
+	}
+
+	mux.HandleFunc("/favicon.svg", serveFavicon)
+	mux.HandleFunc("/favicon.ico", serveFavicon)
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" && r.URL.Path != "/index.html" {
