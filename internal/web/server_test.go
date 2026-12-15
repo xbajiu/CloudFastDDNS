@@ -25,8 +25,18 @@ func TestWebEndpoints(t *testing.T) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	h.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "CloudFastDDNS") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "CloudFastDDNS") || !strings.Contains(rec.Body.String(), `rel="icon"`) {
 		t.Fatalf("GET / failed: code=%d", rec.Code)
+	}
+
+	// GET /favicon.svg & /favicon.ico
+	for _, ep := range []string{"/favicon.svg", "/favicon.ico"} {
+		rec = httptest.NewRecorder()
+		req = httptest.NewRequest(http.MethodGet, ep, nil)
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Header().Get("Content-Type"), "image/svg+xml") || !strings.Contains(rec.Body.String(), "M170.3 128.8") {
+			t.Fatalf("GET %s failed: code=%d ct=%s", ep, rec.Code, rec.Header().Get("Content-Type"))
+		}
 	}
 
 	// GET /api/status
