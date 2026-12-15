@@ -5,7 +5,6 @@
 > - [`main`](https://github.com/xbajiu/CloudFastDDNS/tree/main)：全平台源码与统一 **[Releases](../../releases)** 发布（Windows / Linux / OpenWrt `.ipk` & `.apk`）
 > - [`docker`](https://github.com/xbajiu/CloudFastDDNS/tree/docker)：Docker 容器镜像（`xbajiu/cfstddns`）
 
-纯 Go 单二进制 Cloudflare 优选 IP 自动 DDNS 工具的 OpenWrt 原生集成：现代 JS 架构 **LuCI 管理页** + 内置 **`9909` Web 控制台**；首次运行按路由器架构独立拉取 `cfst`（不包含在安装包内）。
 
 ---
 
