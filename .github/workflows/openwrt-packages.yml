@@ -119,7 +119,7 @@ jobs:
             grep -qx './usr/libexec/cloudfastddns-call' <<<"$core_files"
             grep -qx './etc/init.d/cloudfastddns' <<<"$core_files"
             grep -qx './etc/config/cloudfastddns' <<<"$core_files"
-            cp -v "$core_pkg" "out/ipk/cloudfastddns_${{ matrix.package_arch }}.ipk"
+            cp -v "$core_pkg" "out/ipk/openwrt_cloudfastddns_${{ matrix.package_arch }}.ipk"
 
             if [ "${{ matrix.build_luci }}" = "true" ]; then
               test -z "$(find bin/packages -type f -name 'luci-i18n-cloudfastddns*')"
@@ -133,7 +133,7 @@ jobs:
               cp -v "$luci_pkg" "out/ipk/luci-app-cloudfastddns.ipk"
             fi
           else
-            cp -v "$core_pkg" "out/apk/cloudfastddns_${{ matrix.package_arch }}.apk"
+            cp -v "$core_pkg" "out/apk/openwrt_cloudfastddns_${{ matrix.package_arch }}.apk"
 
             if [ "${{ matrix.build_luci }}" = "true" ]; then
               test -z "$(find bin/packages -type f -name 'luci-i18n-cloudfastddns*')"

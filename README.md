@@ -15,11 +15,11 @@
 
 | 路由器架构 | 常见机型 | OpenWrt 24.10 及更早 (`.ipk`) | OpenWrt 25.12+ (`.apk`) |
 | :--- | :--- | :--- | :--- |
-| `x86_64` | 软路由 / 虚拟机 | `cloudfastddns_x86_64.ipk` | `cloudfastddns_x86_64.apk` |
-| `aarch64_generic` | R4S / N1 / 树莓派 | `cloudfastddns_aarch64_generic.ipk` | `cloudfastddns_aarch64_generic.apk` |
-| `aarch64_cortex-a53` | MT7981 / MT7986 / IPQ60xx | `cloudfastddns_aarch64_cortex-a53.ipk` | `cloudfastddns_aarch64_cortex-a53.apk` |
-| `arm_cortex-a7_neon-vfpv4` | IPQ40xx / 树莓派 2 | `cloudfastddns_arm_cortex-a7_neon-vfpv4.ipk` | `cloudfastddns_arm_cortex-a7_neon-vfpv4.apk` |
-| `mipsel_24kc` | MT7621 / Newifi D2 | `cloudfastddns_mipsel_24kc.ipk` | `cloudfastddns_mipsel_24kc.apk` |
+| `x86_64` | 软路由 / 虚拟机 | `openwrt_cloudfastddns_x86_64.ipk` | `openwrt_cloudfastddns_x86_64.apk` |
+| `aarch64_generic` | R4S / N1 / 树莓派 | `openwrt_cloudfastddns_aarch64_generic.ipk` | `openwrt_cloudfastddns_aarch64_generic.apk` |
+| `aarch64_cortex-a53` | MT7981 / MT7986 / IPQ60xx | `openwrt_cloudfastddns_aarch64_cortex-a53.ipk` | `openwrt_cloudfastddns_aarch64_cortex-a53.apk` |
+| `arm_cortex-a7_neon-vfpv4` | IPQ40xx / 树莓派 2 | `openwrt_cloudfastddns_arm_cortex-a7_neon-vfpv4.ipk` | `openwrt_cloudfastddns_arm_cortex-a7_neon-vfpv4.apk` |
+| `mipsel_24kc` | MT7621 / Newifi D2 | `openwrt_cloudfastddns_mipsel_24kc.ipk` | `openwrt_cloudfastddns_mipsel_24kc.apk` |
 | **LuCI 界面（含中文）** | **全架构通用** | `luci-app-cloudfastddns.ipk` | `luci-app-cloudfastddns.apk` |
 
 ---
@@ -31,12 +31,12 @@
 - **OpenWrt 24.10 及更早（`opkg`）**：
   ```sh
   opkg update
-  opkg install /tmp/cloudfastddns_*.ipk /tmp/luci-app-cloudfastddns.ipk
+  opkg install /tmp/openwrt_cloudfastddns_*.ipk /tmp/luci-app-cloudfastddns.ipk
   ```
 - **OpenWrt 25.12+（`apk`）**：
   ```sh
   apk update
-  apk add --allow-untrusted /tmp/cloudfastddns_*.apk /tmp/luci-app-cloudfastddns.apk
+  apk add --allow-untrusted /tmp/openwrt_cloudfastddns_*.apk /tmp/luci-app-cloudfastddns.apk
   ```
 
 刷新浏览器后进入路由器后台 **服务 → CloudFastDDNS**。

@@ -298,19 +298,23 @@
 }
 
 .cfd-page .cbi-button:not([class*="cbi-button-"]) {
-	border: 1px solid var(--cfd-line);
-	background: var(--cfd-soft);
-	color: inherit;
+	border: 1px solid #475569 !important;
+	background: #475569 !important;
+	background-color: #475569 !important;
+	color: #ffffff !important;
 	box-shadow: none;
 }
 
 .cfd-page .cbi-button:not([class*="cbi-button-"]):hover:not(:disabled) {
-	border-color: currentColor;
+	border-color: #334155 !important;
+	background: #334155 !important;
+	background-color: #334155 !important;
+	color: #ffffff !important;
 }
 
 .cfd-page .cbi-button:disabled,
 .cfd-page .cbi-button[aria-disabled="true"] {
-	opacity: .5;
+	opacity: .55;
 	cursor: not-allowed;
 	box-shadow: none;
 	pointer-events: none;
@@ -325,7 +329,7 @@
 	margin-top: 18px;
 	border: 1px solid var(--cfd-accent);
 	background-color: var(--cfd-accent);
-	color: #fff;
+	color: #ffffff !important;
 	text-decoration: none;
 }
 
@@ -568,16 +572,24 @@
 }
 
 .cfd-page #cfd-config-actions .cbi-page-actions {
-	display: flex;
+	position: static !important;
+	inset: auto !important;
+	top: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	left: auto !important;
+	float: none !important;
+	width: auto !important;
+	display: flex !important;
 	align-items: center;
 	justify-content: flex-start;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin: 18px 0 0;
-	padding: 0;
-	border: 0;
-	background: none;
-	box-shadow: none;
+	margin: 18px 0 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
 }
 
 .cfd-page #cfd-config-actions .cbi-dropdown:not([open]) {

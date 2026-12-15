@@ -21,6 +21,15 @@ var refreshGeneration = 0;
 var logsBusy = false;
 var logsLoaded = false;
 var pollTimer = null;
+var configActionsEl = null;
+var pendingFooterEl = null;
+
+function attachConfigFooter() {
+	if (configActionsEl && pendingFooterEl) {
+		configActionsEl.appendChild(pendingFooterEl);
+		pendingFooterEl = null;
+	}
+}
 
 var state = {
 	loading: true,
@@ -778,7 +787,7 @@ function renderPage(formNode) {
 				E('section', { 'class': 'cbi-section cfd-panel cfd-config', 'aria-label': _('Service & directory settings') }, [
 					panelTitle(_('Service & directory settings')),
 					E('p', { 'class': 'cfd-hint' }, _('Configure procd startup flags and data storage directory through UCI.')),
-					E('div', { 'class': 'cfd-config-form' }, [ formNode, E('div', { 'id': 'cfd-config-actions' }) ])
+					E('div', { 'class': 'cfd-config-form' }, [ formNode, (configActionsEl = E('div', { 'id': 'cfd-config-actions' })) ])
 				]),
 				E('section', { 'class': 'cbi-section cfd-panel cfd-core-panel', 'aria-label': _('Core & configuration maintenance') }, [
 					panelTitle(_('Core & configuration maintenance')),
@@ -877,6 +886,7 @@ function renderPage(formNode) {
 		dashboard
 	]);
 
+	attachConfigFooter();
 	window.setTimeout(function() { loadState(true); }, 0);
 	return page;
 }
@@ -884,10 +894,10 @@ function renderPage(formNode) {
 return view.extend({
 	addFooter: function() {
 		var footer = this.super('addFooter', arguments);
-		var actions = document.getElementById('cfd-config-actions');
-		if (!actions)
-			return footer;
-		actions.appendChild(footer);
+		if (footer) {
+			pendingFooterEl = footer;
+			attachConfigFooter();
+		}
 		return E([]);
 	},
 	render: function() {
