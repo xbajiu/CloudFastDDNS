@@ -1,4 +1,11 @@
-# 🌐 CloudFastDDNS OpenWrt & LuCI
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.svg">
+    <img alt="CloudFastDDNS" src="assets/logo-light.svg" height="30" align="absmiddle">
+  </picture>
+  &nbsp;CloudFastDDNS OpenWrt &amp; LuCI
+</h1>
 
 > 📌 **分支说明**：
 > - `openwrt`（当前）：OpenWrt 核心包（[cloudfastddns](cloudfastddns)）与现代 JS LuCI 界面（[luci-app-cloudfastddns](luci-app-cloudfastddns)，已内置简体中文语言包）
