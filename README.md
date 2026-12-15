@@ -5,7 +5,6 @@
 > - [`main`](https://github.com/xbajiu/CloudFastDDNS/tree/main)：全平台源码与统一 **[Releases](../../releases)** 发布（Windows / Linux / OpenWrt `.ipk` & `.apk`）
 > - [`openwrt`](https://github.com/xbajiu/CloudFastDDNS/tree/openwrt)：OpenWrt 原生安装包与现代 JS LuCI 界面（`luci-app-cloudfastddns`）
 
-纯 Go 静态编译运行在 `alpine:3.19`（零 Python / Bash / `jq` 依赖），内置 **`9909` Web 控制台**、Cron 定时调度、Cloudflare 单/多 IP DDNS、`/etc/hosts` 安全同步及多渠道消息推送；首次运行按容器架构自动独立拉取 `cfst` 到挂载目录 `/opt/cloudfastddns`。
 
 ---
 
