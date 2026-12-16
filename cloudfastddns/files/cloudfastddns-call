@@ -97,27 +97,61 @@ is_running() {
 	pidof cloudfastddns > /dev/null 2>&1
 }
 
+get_internal_token() {
+	local tok_file
+	tok_file="$(get_data_dir)/.internal_token"
+	if [ -r "$tok_file" ]; then
+		sed -n '1p' "$tok_file" 2> /dev/null | tr -d '\r\n '
+	fi
+}
+
 http_get() {
-	local url="$1"
+	local url="$1" tok
+	tok="$(get_internal_token)"
 	if command -v uclient-fetch > /dev/null 2>&1; then
-		uclient-fetch -T 2 -q -O - "$url" 2> /dev/null
+		if [ -n "$tok" ]; then
+			uclient-fetch -T 2 -q -O - --header="X-CFD-Internal-Token: $tok" "$url" 2> /dev/null
+		else
+			uclient-fetch -T 2 -q -O - "$url" 2> /dev/null
+		fi
 	elif command -v curl > /dev/null 2>&1; then
-		curl -fsS --max-time 2 "$url" 2> /dev/null
+		if [ -n "$tok" ]; then
+			curl -fsS --max-time 2 -H "X-CFD-Internal-Token: $tok" "$url" 2> /dev/null
+		else
+			curl -fsS --max-time 2 "$url" 2> /dev/null
+		fi
 	elif command -v wget > /dev/null 2>&1; then
-		wget -T 2 -q -O - "$url" 2> /dev/null
+		if [ -n "$tok" ]; then
+			wget -T 2 -q -O - --header="X-CFD-Internal-Token: $tok" "$url" 2> /dev/null
+		else
+			wget -T 2 -q -O - "$url" 2> /dev/null
+		fi
 	else
 		return 1
 	fi
 }
 
 http_post() {
-	local url="$1"
+	local url="$1" tok
+	tok="$(get_internal_token)"
 	if command -v uclient-fetch > /dev/null 2>&1; then
-		uclient-fetch -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" "$url" 2> /dev/null
+		if [ -n "$tok" ]; then
+			uclient-fetch -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" --header="X-CFD-Internal-Token: $tok" "$url" 2> /dev/null
+		else
+			uclient-fetch -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" "$url" 2> /dev/null
+		fi
 	elif command -v curl > /dev/null 2>&1; then
-		curl -fsS --max-time 3 -X POST -H "Content-Type: application/json" -d "{}" "$url" 2> /dev/null
+		if [ -n "$tok" ]; then
+			curl -fsS --max-time 3 -X POST -H "Content-Type: application/json" -H "X-CFD-Internal-Token: $tok" -d "{}" "$url" 2> /dev/null
+		else
+			curl -fsS --max-time 3 -X POST -H "Content-Type: application/json" -d "{}" "$url" 2> /dev/null
+		fi
 	elif command -v wget > /dev/null 2>&1; then
-		wget -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" "$url" 2> /dev/null
+		if [ -n "$tok" ]; then
+			wget -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" --header="X-CFD-Internal-Token: $tok" "$url" 2> /dev/null
+		else
+			wget -T 3 -q -O - --post-data="{}" --header="Content-Type: application/json" "$url" 2> /dev/null
+		fi
 	else
 		return 1
 	fi

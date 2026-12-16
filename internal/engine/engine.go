@@ -530,6 +530,8 @@ func (e *Engine) detectPhaseLocked(line string) {
 	switch {
 	case strings.Contains(line, "首次部署初始化") || strings.Contains(line, "正在下载:"):
 		e.phase = "正在初始化环境与组件..."
+	case strings.Contains(line, "实测复检现役"):
+		e.phase = "正在复检现役 DNS 解析 IP..."
 	case strings.Contains(line, "反向代理列表"):
 		e.phase = "正在更新反代 IP 列表..."
 	case strings.Contains(line, "开始延迟测速"):
@@ -627,6 +629,99 @@ func (e *Engine) executeTask(ctx context.Context) error {
 		e.appendLog("未配置 Cloudflare 账号")
 	}
 
+	smartMode := cfg.SMART_SWITCH
+	thresholdPct := parseNonNegFloat(cfg.SWITCH_THRESHOLD, 20)
+	keepSpeedMin := parseNonNegFloat(cfg.KEEP_SPEED_MIN, 0)
+	minSpeedSL := parseNonNegFloat(cfg.CFST_SL, 0)
+	wantV6 := (cfg.IP_PR_IP == "" || cfg.IP_PR_IP == "0") && strings.EqualFold(strings.TrimSpace(cfg.IP_ADDR), "ipv6")
+	wantRecType := "A"
+	if wantV6 {
+		wantRecType = "AAAA"
+	}
+
+	hist := loadAppliedHistory(e.dataDir)
+	recheckMap := make(map[string]domainRecheck, len(cfg.Hostname))
+
+	if smartMode == "recheck" {
+		e.appendLog(fmt.Sprintf("[智能防抖] 已启用现役 IP 实测复检模式 (切换提升阈值: +%.1f%%, 免测速保底: %.1f MB/s)", thresholdPct, keepSpeedMin))
+		activeByDomain := make(map[string][]string, len(cfg.Hostname))
+		var allActiveIPs []string
+		seenActive := make(map[string]struct{})
+
+		for _, h := range cfg.Hostname {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			var domIPs []string
+			if ipToCF && cfClient != nil {
+				if zid, zErr := cfClient.ResolveZoneID(ctx, h); zErr == nil {
+					if recs, lErr := cfClient.ListRecords(ctx, zid, h); lErr == nil {
+						for _, r := range recs {
+							if r.Type == wantRecType && strings.TrimSpace(r.Content) != "" {
+								domIPs = append(domIPs, strings.TrimSpace(r.Content))
+							}
+						}
+					}
+				}
+			} else if prev, ok := hist.Domains[h]; ok {
+				domIPs = append(domIPs, prev.IPs...)
+			}
+			activeByDomain[h] = domIPs
+			for _, ip := range domIPs {
+				cip := canonicalIP(ip)
+				if _, dup := seenActive[cip]; !dup {
+					seenActive[cip] = struct{}{}
+					allActiveIPs = append(allActiveIPs, ip)
+				}
+			}
+		}
+
+		if len(allActiveIPs) > 0 {
+			e.setPhase("正在复检现役 DNS 解析 IP...")
+			e.appendLog(fmt.Sprintf("[智能防抖] 正在实测复检 %d 个现役解析 IP (%s)...", len(allActiveIPs), strings.Join(allActiveIPs, ", ")))
+			probedItems, _ := cfst.ProbeIPs(ctx, e.dataDir, cfg, allActiveIPs, e.appendLog, e.updateProgress)
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+
+			probedSpeeds := make(map[string]float64, len(probedItems))
+			for _, item := range probedItems {
+				spd := parseNonNegFloat(item.Speed, 0)
+				probedSpeeds[canonicalIP(item.IP)] = spd
+				e.appendLog(fmt.Sprintf("[智能防抖] 现役 IP %s 实测结果: 速度 %s MB/s | 延迟 %s ms | 丢包 %s", item.IP, item.Speed, item.Latency, item.Loss))
+			}
+
+			expectedPerDomain := 1
+			if multiIP {
+				expectedPerDomain = multiIPNum
+			}
+			allHealthyAndAboveFloor := keepSpeedMin > 0
+			for _, h := range cfg.Hostname {
+				rc := evaluateDomainProbe(activeByDomain[h], probedSpeeds, expectedPerDomain, minSpeedSL)
+				recheckMap[h] = rc
+				if !rc.healthy || rc.avgSpeed+1e-6 < keepSpeedMin {
+					allHealthyAndAboveFloor = false
+				}
+			}
+
+			if allHealthyAndAboveFloor {
+				for _, h := range cfg.Hostname {
+					rc := recheckMap[h]
+					e.appendLog(fmt.Sprintf("[智能防抖] 域名 [%s] 现役 IP (%s) 实测均速 %.2f MB/s ≥ 免测速保底阈值 %.2f MB/s，节点健康稳定！", h, strings.Join(rc.ips, ", "), rc.avgSpeed, keepSpeedMin))
+				}
+				e.appendLog("[智能防抖] 所有域名现役节点均已满足保底速度要求，跳过本轮全量测速与 DNS 更新。")
+				return nil
+			}
+		} else {
+			e.appendLog("[智能防抖] 当前尚未检测到现役解析 IP，直接进入全量优选测速")
+			for _, h := range cfg.Hostname {
+				recheckMap[h] = domainRecheck{healthy: false, reason: "当前无现役解析记录"}
+			}
+		}
+	} else if smartMode == "history" {
+		e.appendLog(fmt.Sprintf("[智能防抖] 已启用历史测速对比模式 (切换提升阈值: +%.1f%%)", thresholdPct))
+	}
+
 	items, err := cfst.RunSpeedtest(ctx, e.dataDir, cfg, minDN, e.appendLog, e.updateProgress)
 	if err != nil {
 		if ctx.Err() != nil {
@@ -638,19 +733,59 @@ func (e *Engine) executeTask(ctx context.Context) error {
 	}
 
 	var hostsEntries []hosts.Entry
+	anyUpdated := false
+
+	decideDomainUpdate := func(domain string, candidateIPs []string, candidateAvgSpeed float64) (doUpdate bool, keptFallbackIP string) {
+		switch smartMode {
+		case "recheck":
+			rc, ok := recheckMap[domain]
+			if !ok || !rc.healthy {
+				reason := "当前无现役解析记录"
+				if ok && rc.reason != "" {
+					reason = rc.reason
+				}
+				e.appendLog(fmt.Sprintf("[智能防抖] 域名 [%s] 现役记录未达标 (%s)，将切换为新优选 IP", domain, reason))
+				return true, ""
+			}
+			sw, msg := shouldSwitchByThreshold(candidateIPs, candidateAvgSpeed, rc.ips, rc.avgSpeed, thresholdPct)
+			e.appendLog(fmt.Sprintf("[智能防抖] 域名 [%s] %s", domain, msg))
+			if !sw && len(rc.ips) > 0 {
+				return false, rc.ips[0]
+			}
+			return sw, ""
+		case "history":
+			prev, ok := hist.Domains[domain]
+			fresh := ok && len(prev.IPs) > 0 && prev.AvgSpeed > 0 && hist.UpdatedAt > 0 && (time.Now().Unix()-hist.UpdatedAt) <= historyMaxAgeSeconds
+			if !fresh {
+				e.appendLog(fmt.Sprintf("[智能防抖] 域名 [%s] 无 24 小时内历史测速基准，执行解析更新", domain))
+				return true, ""
+			}
+			sw, msg := shouldSwitchByThreshold(candidateIPs, candidateAvgSpeed, prev.IPs, prev.AvgSpeed, thresholdPct)
+			e.appendLog(fmt.Sprintf("[智能防抖] 域名 [%s] (历史对比) %s", domain, msg))
+			if !sw && len(prev.IPs) > 0 {
+				return false, prev.IPs[0]
+			}
+			return sw, ""
+		default:
+			return true, ""
+		}
+	}
 
 	if multiIP {
 		var validIPs []string
+		var speedSum float64
 		for idx, item := range items {
 			if len(validIPs) >= multiIPNum {
 				break
 			}
-			if item.Speed == "" || item.Speed == "0.00" {
+			spd := parseNonNegFloat(item.Speed, 0)
+			if item.Speed == "" || item.Speed == "0.00" || spd <= 0 {
 				e.appendLog(fmt.Sprintf("第%d个---%s 测速为0或不可用，跳过！", idx+1, item.IP))
 				continue
 			}
 			if item.IP != "" {
 				validIPs = append(validIPs, item.IP)
+				speedSum += spd
 			}
 		}
 
@@ -659,21 +794,39 @@ func (e *Engine) executeTask(ctx context.Context) error {
 			sendInformPush()
 			return nil
 		}
+		newAvgSpeed := speedSum / float64(len(validIPs))
 
-		e.appendLog(fmt.Sprintf("成功获取到 %d 个可用优选 IP: %s", len(validIPs), strings.Join(validIPs, " ")))
+		e.appendLog(fmt.Sprintf("成功获取到 %d 个可用优选 IP: %s (均速 %.2f MB/s)", len(validIPs), strings.Join(validIPs, " "), newAvgSpeed))
 		if len(validIPs) < multiIPNum {
 			e.appendLog(fmt.Sprintf("[提示] 期望每域名解析 %d 个 IP，本次共有 %d 个 IP 满足测速条件（受 CFST_SL=%s MB/s、CFST_TL=%s ms 等过滤参数限制；如需更多可用 IP，可适当调低 CFST_SL 或检查 CFST_URL）。", multiIPNum, len(validIPs), cfg.CFST_SL, cfg.CFST_TL))
 		}
 
 		e.setPhase("正在同步更新 DNS 解析记录...")
-		e.appendLog(fmt.Sprintf("正在更新域名解析，请稍等 (模式: 一个域名多IP，每域名 %d 个IP)...", len(validIPs)))
+		announcedUpdate := false
 
 		for _, h := range cfg.Hostname {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
+			doUpdate, keptIP := decideDomainUpdate(h, validIPs, newAvgSpeed)
+			if !doUpdate {
+				if ipToHosts && keptIP != "" {
+					hostsEntries = append(hostsEntries, hosts.Entry{IP: keptIP, Hostname: h})
+				}
+				continue
+			}
+
+			if !announcedUpdate {
+				e.appendLog(fmt.Sprintf("正在更新域名解析，请稍等 (模式: 一个域名多IP，每域名 %d 个IP)...", len(validIPs)))
+				announcedUpdate = true
+			}
+
 			if ipToHosts {
 				hostsEntries = append(hostsEntries, hosts.Entry{IP: validIPs[0], Hostname: h})
+				if !ipToCF {
+					hist.Domains[h] = domainApplied{IPs: append([]string(nil), validIPs...), AvgSpeed: newAvgSpeed}
+					anyUpdated = true
+				}
 			}
 			if ipToCF && cfClient != nil {
 				zid, zErr := cfClient.ResolveZoneID(ctx, h)
@@ -696,6 +849,10 @@ func (e *Engine) executeTask(ctx context.Context) error {
 					}
 					sleepWithContext(ctx, time.Second)
 				}
+				if added > 0 {
+					hist.Domains[h] = domainApplied{IPs: append([]string(nil), validIPs...), AvgSpeed: newAvgSpeed}
+					anyUpdated = true
+				}
 				logInform(fmt.Sprintf("域名 [%s] 优选 IP 解析更新完毕，共添加 %d 条记录。", h, added))
 			}
 		}
@@ -707,7 +864,7 @@ func (e *Engine) executeTask(ctx context.Context) error {
 		}
 
 		e.setPhase("正在同步更新 DNS 解析记录...")
-		e.appendLog("正在更新域名解析，请稍等 (模式: 一个域名单IP)...")
+		announcedUpdate := false
 
 		for x, h := range cfg.Hostname {
 			if ctx.Err() != nil {
@@ -718,14 +875,32 @@ func (e *Engine) executeTask(ctx context.Context) error {
 				ipAddr = items[x].IP
 				ipSpeed = items[x].Speed
 			}
+			spd := parseNonNegFloat(ipSpeed, 0)
 
-			if ipSpeed == "" || ipSpeed == "0.00" || ipAddr == "" {
+			if ipSpeed == "" || ipSpeed == "0.00" || spd <= 0 || ipAddr == "" {
 				logInform(fmt.Sprintf("第%d个---域名 [%s] 无可用优选 IP（测速为0或可用 IP 不足，当前 CFST_SL=%s MB/s），跳过更新，保留旧解析记录！", x+1, h, cfg.CFST_SL))
 				continue
 			}
 
+			doUpdate, keptIP := decideDomainUpdate(h, []string{ipAddr}, spd)
+			if !doUpdate {
+				if ipToHosts && keptIP != "" {
+					hostsEntries = append(hostsEntries, hosts.Entry{IP: keptIP, Hostname: h})
+				}
+				continue
+			}
+
+			if !announcedUpdate {
+				e.appendLog("正在更新域名解析，请稍等 (模式: 一个域名单IP)...")
+				announcedUpdate = true
+			}
+
 			if ipToHosts {
 				hostsEntries = append(hostsEntries, hosts.Entry{IP: ipAddr, Hostname: h})
+				if !ipToCF {
+					hist.Domains[h] = domainApplied{IPs: []string{ipAddr}, AvgSpeed: spd}
+					anyUpdated = true
+				}
 			}
 
 			recType := "A"
@@ -743,6 +918,8 @@ func (e *Engine) executeTask(ctx context.Context) error {
 						logInform(fmt.Sprintf("  x [失败] %s 更新失败: %v", h, cErr))
 					} else {
 						logInform(fmt.Sprintf("  + [成功] %s (%s) -> %s", h, recType, ipAddr))
+						hist.Domains[h] = domainApplied{IPs: []string{ipAddr}, AvgSpeed: spd}
+						anyUpdated = true
 					}
 				}
 				sleepWithContext(ctx, time.Second)
@@ -750,12 +927,17 @@ func (e *Engine) executeTask(ctx context.Context) error {
 		}
 	}
 
-	if ipToHosts && len(hostsEntries) > 0 {
-		if err := hosts.Update(hosts.DefaultPath(), hostsEntries); err != nil {
-			logInform("[警告] 更新 Hosts 失败: " + err.Error())
-		} else {
-			logInform("hosts已更新")
+	if anyUpdated {
+		saveAppliedHistory(e.dataDir, hist)
+		if ipToHosts && len(hostsEntries) > 0 {
+			if err := hosts.Update(hosts.DefaultPath(), hostsEntries); err != nil {
+				logInform("[警告] 更新 Hosts 失败: " + err.Error())
+			} else {
+				logInform("hosts已更新")
+			}
 		}
+	} else if smartMode != "0" {
+		e.appendLog("[智能防抖] 本轮测速波动未达切换阈值，已保留现有 DNS 解析记录不变。")
 	}
 
 	sendInformPush()

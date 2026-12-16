@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -152,9 +153,17 @@ func ReadResults(dataDir string) ResultsResponse {
 		resp.UpdatedAt = &ts
 	}
 
+	items := parseResultCSV(target)
+	if items != nil {
+		resp.Items = items
+	}
+	return resp
+}
+
+func parseResultCSV(target string) []ResultItem {
 	f, err := os.Open(target)
 	if err != nil {
-		return resp
+		return nil
 	}
 	defer f.Close()
 
@@ -162,9 +171,10 @@ func ReadResults(dataDir string) ResultsResponse {
 	reader.FieldsPerRecord = -1
 	rows, err := reader.ReadAll()
 	if err != nil || len(rows) <= 1 {
-		return resp
+		return nil
 	}
 
+	items := make([]ResultItem, 0, len(rows)-1)
 	rank := 1
 	for _, row := range rows[1:] {
 		if len(row) == 0 {
@@ -180,7 +190,7 @@ func ReadResults(dataDir string) ResultsResponse {
 			}
 			return ""
 		}
-		resp.Items = append(resp.Items, ResultItem{
+		items = append(items, ResultItem{
 			Rank:    rank,
 			IP:      ip,
 			Sent:    getCol(1),
@@ -192,7 +202,151 @@ func ReadResults(dataDir string) ResultsResponse {
 		})
 		rank++
 	}
-	return resp
+	return items
+}
+
+// ProbeIPs runs a targeted cfst check on a small list of currently active DNS IPs
+// (with -sl 0 so real degraded download speeds are still measured and returned).
+func ProbeIPs(
+	ctx context.Context,
+	dataDir string,
+	cfg config.Config,
+	ips []string,
+	onLine func(string),
+	onProgress func(progressText, phaseText, stage string),
+) ([]ResultItem, error) {
+	params := NormalizeParams(cfg, 1)
+	wantV6 := params.IPPrIP == "0" && strings.EqualFold(strings.TrimSpace(cfg.IP_ADDR), "ipv6")
+
+	seen := make(map[string]struct{}, len(ips))
+	validIPs := make([]string, 0, len(ips))
+	for _, raw := range ips {
+		s := strings.TrimSpace(raw)
+		parsed := net.ParseIP(s)
+		if parsed == nil {
+			continue
+		}
+		isV6 := strings.Contains(s, ":")
+		if wantV6 != isV6 {
+			continue
+		}
+		norm := parsed.String()
+		if _, dup := seen[norm]; dup {
+			continue
+		}
+		seen[norm] = struct{}{}
+		validIPs = append(validIPs, norm)
+	}
+	if len(validIPs) == 0 {
+		return nil, nil
+	}
+
+	binPath := BinaryPath(dataDir)
+	if !IsReady(dataDir) {
+		return nil, fmt.Errorf("未找到 cfst 可执行程序: %s", binPath)
+	}
+
+	cfDir := filepath.Join(dataDir, "cf_ddns")
+	if err := os.MkdirAll(cfDir, 0755); err != nil {
+		return nil, err
+	}
+	probeIPFile := filepath.Join(cfDir, ".probe_ips.txt")
+	probeCSVFile := filepath.Join(cfDir, ".probe_result.csv")
+	_ = os.Remove(probeCSVFile)
+	defer func() {
+		_ = os.Remove(probeIPFile)
+		_ = os.Remove(probeCSVFile)
+	}()
+
+	if err := os.WriteFile(probeIPFile, []byte(strings.Join(validIPs, "\n")+"\n"), 0644); err != nil {
+		return nil, fmt.Errorf("写入复检 IP 列表失败: %w", err)
+	}
+
+	countStr := strconv.Itoa(len(validIPs))
+	nThreads := len(validIPs)
+	if nThreads < 4 {
+		nThreads = 4
+	}
+	var args []string
+	if strings.HasPrefix(params.URL, "http") {
+		args = append(args, "-url", params.URL)
+	}
+	args = append(args,
+		"-t", params.T,
+		"-n", strconv.Itoa(nThreads),
+		"-dn", countStr,
+		"-tl", params.TL,
+		"-dt", params.DT,
+		"-tp", params.TP,
+		"-sl", "0",
+		"-p", "0",
+		"-tlr", params.TLR,
+	)
+	stmLower := strings.ToLower(params.STM)
+	if stmLower != "" && stmLower != "false" && stmLower != "tcping" {
+		args = append(args, "-httping")
+		if params.HttpingCode != "" {
+			args = append(args, "-httping-code", params.HttpingCode)
+		}
+	}
+	args = append(args, "-f", probeIPFile, "-o", probeCSVFile)
+
+	cmd := exec.Command(binPath, args...)
+	cmd.Dir = cfDir
+	configureCmd(cmd)
+
+	pr, pw := io.Pipe()
+	cmd.Stdout = pw
+	cmd.Stderr = pw
+
+	if err := cmd.Start(); err != nil {
+		_ = pr.Close()
+		_ = pw.Close()
+		return nil, fmt.Errorf("启动 cfst 复检失败: %w", err)
+	}
+
+	waitDone := make(chan error, 1)
+	go func() {
+		err := cmd.Wait()
+		_ = pw.Close()
+		waitDone <- err
+	}()
+
+	stopWatch := make(chan struct{})
+	go func() {
+		select {
+		case <-ctx.Done():
+			killProcessTree(cmd)
+		case <-stopWatch:
+		}
+	}()
+
+	proc := NewStreamProcessor(nil, onProgress, nil)
+	buf := make([]byte, 4096)
+	for {
+		n, err := pr.Read(buf)
+		if n > 0 {
+			proc.Feed(buf[:n])
+		}
+		if err != nil {
+			break
+		}
+	}
+	proc.Flush()
+	_ = pr.Close()
+
+	waitErr := <-waitDone
+	close(stopWatch)
+
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	if waitErr != nil {
+		if onLine != nil {
+			onLine(fmt.Sprintf("[提示] 现役 IP 复检退出异常 (%v)，将继续执行全量测速", waitErr))
+		}
+	}
+	return parseResultCSV(probeCSVFile), nil
 }
 
 // RunSpeedtest runs cfst with normalized arguments and returns parsed ResultItems.

@@ -1020,7 +1020,8 @@
       min-width: 0;
     }
 
-    .form-item.full-width {
+    .form-item.full-width,
+    .sub-card.full-width {
       grid-column: 1 / -1;
     }
 
@@ -1480,6 +1481,61 @@
         height: 9px;
       }
     }
+
+    .security-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--warning-soft);
+      border: 1px solid var(--border-accent);
+      color: var(--warning-text);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+    }
+    .security-banner.show {
+      display: flex;
+    }
+    .security-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      line-height: 1.5;
+    }
+    .security-banner-left svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+    .security-note-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      border: 1px dashed var(--border-accent);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .security-note-box code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    @media (max-width: 640px) {
+      .security-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
   </style>
   <script>
     (function () {
@@ -1517,11 +1573,30 @@
         <button class="btn btn-icon" id="btnTheme" onclick="toggleTheme()" title="切换白天/夜晚模式 (默认跟随系统)" aria-label="切换主题">
           <span id="themeIcon"></span>
         </button>
+        <button class="btn btn-icon" id="btnLogout" onclick="logoutWeb()" style="display:none;" title="退出登录" aria-label="退出登录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <div class="security-banner" id="defaultAuthBanner" role="status">
+      <div class="security-banner-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>安全提醒：当前仍在使用初始默认账号密码 (<strong>admin / admin</strong>)，建议尽快前往面板安全设置修改登录密码。</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="jumpToSecurityTab()">前往修改</button>
+    </div>
+
     <!-- Shell 1: Operations Telemetry & Optimal Node Spotlight -->
     <section class="shell-panel">
       <div class="shell-header">
@@ -1717,11 +1792,11 @@
               参数配置中心
             </span>
           </div>
-          <div class="shell-subtitle">修改参数后点击“保存配置”，立即持久化到 config.conf 并更新定时调度</div>
+          <div class="shell-subtitle" id="configShellSubtitle">修改参数后点击“保存配置”，立即持久化到 config.conf 并更新定时调度</div>
         </div>
-        <button class="btn btn-primary" id="btnSave" onclick="saveConfig()">
+        <button class="btn btn-primary" id="btnSave" onclick="handleTopSave()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          保存配置
+          <span id="btnSaveLabel">保存配置</span>
         </button>
       </div>
 
@@ -1731,6 +1806,7 @@
           <button class="tab-btn" onclick="switchTab('tab-dns', this)">2. Cloudflare 配置</button>
           <button class="tab-btn" onclick="switchTab('tab-cfst', this)">3. CFST 测速参数</button>
           <button class="tab-btn" onclick="switchTab('tab-push', this)">4. 消息推送通知</button>
+          <button class="tab-btn" id="tabBtnSecurity" onclick="switchTab('tab-security', this)">5. 面板安全设置</button>
         </div>
       </div>
 
@@ -1830,6 +1906,49 @@
               <div class="form-desc">开启后每个域名同时解析多个优选IP；更新时自动清理旧解析记录</div>
             </div>
 
+            <div class="form-item full-width" id="item_SMART_SWITCH">
+              <div class="form-label">
+                <span>智能防抖切 IP (测速波动不大不频繁改解析)</span>
+                <span class="form-key">SMART_SWITCH</span>
+              </div>
+              <div class="seg-group" data-field="SMART_SWITCH">
+                <button type="button" class="seg-btn" data-val="0" onclick="setSeg('SMART_SWITCH','0')">0 = 关闭 (每次测速必更)</button>
+                <button type="button" class="seg-btn" data-val="recheck" onclick="setSeg('SMART_SWITCH','recheck')">现役 IP 实测复检 (推荐)</button>
+                <button type="button" class="seg-btn" data-val="history" onclick="setSeg('SMART_SWITCH','history')">历史测速记录对比</button>
+              </div>
+              <div class="form-desc">现役实测复检：先快速实测线上现役 DNS IP 的当前真实速度再决定是否改解析（现役劣化/失效自动强制切换）；历史测速对比：零额外耗时，直接对比上次成功更新的 24h 内测速记录</div>
+            </div>
+
+            <div class="form-item" id="item_SWITCH_THRESHOLD">
+              <div class="form-label">
+                <span>切换触发速度提升阈值 (%) <span class="disabled-tip">· 需开启智能防抖</span></span>
+                <span class="form-key">SWITCH_THRESHOLD</span>
+              </div>
+              <input type="number" class="input" id="cfg_SWITCH_THRESHOLD" min="0" max="500" step="1" placeholder="20" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('SWITCH_THRESHOLD','10')">10%</button>
+                <button type="button" class="preset-btn" onclick="setInput('SWITCH_THRESHOLD','20')">20% (推荐)</button>
+                <button type="button" class="preset-btn" onclick="setInput('SWITCH_THRESHOLD','30')">30%</button>
+                <button type="button" class="preset-btn" onclick="setInput('SWITCH_THRESHOLD','50')">50%</button>
+              </div>
+              <div class="form-desc">新优选 IP 下载速度需比现役实测（或历史记录）至少快出该百分比才更新 DNS；未达阈值时保留原解析并静默记录日志</div>
+            </div>
+
+            <div class="form-item" id="item_KEEP_SPEED_MIN">
+              <div class="form-label">
+                <span>达标免全量测速保底速度 (MB/s) <span class="disabled-tip">· 仅现役实测复检可用</span></span>
+                <span class="form-key">KEEP_SPEED_MIN</span>
+              </div>
+              <input type="number" class="input" id="cfg_KEEP_SPEED_MIN" min="0" step="0.5" placeholder="0" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="setInput('KEEP_SPEED_MIN','0')">0 (不跳过全量测速)</button>
+                <button type="button" class="preset-btn" onclick="setInput('KEEP_SPEED_MIN','10')">10 MB/s</button>
+                <button type="button" class="preset-btn" onclick="setInput('KEEP_SPEED_MIN','20')">20 MB/s</button>
+                <button type="button" class="preset-btn" onclick="setInput('KEEP_SPEED_MIN','30')">30 MB/s</button>
+              </div>
+              <div class="form-desc">填 0 关闭；设置后若现役线上 IP 复检速度仍 ≥ 该保底值且延迟达标，直接跳过本轮全量优选与 DNS 更新</div>
+            </div>
+
             <div class="form-item full-width">
               <div class="form-label">
                 <span>填写需要 DDNS 的完整域名</span>
@@ -1872,7 +1991,7 @@
                     <span class="form-key">api_key</span>
                   </div>
                   <div class="input-group">
-                    <input type="password" class="input" id="cfg_api_key" placeholder="填写 Cloudflare Global API Key" />
+                    <input type="password" class="input" id="cfg_api_key" placeholder="填写 Cloudflare Global API Key" autocomplete="new-password" />
                     <button type="button" class="btn btn-outline" onclick="togglePwd('cfg_api_key', this)">显示</button>
                   </div>
                   <div class="form-desc">Zone ID 将在运行时根据所填域名通过 Cloudflare API 自动获取，无需手动填写</div>
@@ -2187,9 +2306,112 @@
             </div>
           </div>
         </div>
+
+        <!-- Tab 5: Web Console Security & Safe Entry -->
+        <div class="tab-pane" id="tab-security">
+          <form onsubmit="event.preventDefault();saveAuthSettings();" autocomplete="off">
+            <div class="form-grid">
+              <div class="sub-card full-width">
+                <div class="sub-card-title">
+                  <span class="sub-card-head-left">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Web 登录鉴权与安全入口
+                  </span>
+                  <span class="chip-key chip-accent" id="authStatusBadge">登录保护: 开启</span>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-item">
+                    <div class="form-label">
+                      <span>Web 登录鉴权保护</span>
+                      <span class="form-key">AUTH_ENABLED</span>
+                    </div>
+                    <div class="seg-group" id="authEnabledGroup">
+                      <button type="button" class="seg-btn active" data-val="true" onclick="setAuthEnabledSeg(true)">开启登录保护 (推荐)</button>
+                      <button type="button" class="seg-btn" data-val="false" onclick="setAuthEnabledSeg(false)">关闭登录保护 (免登)</button>
+                    </div>
+                    <div class="form-desc">公网、反代或软路由多用户环境下建议保持开启；支持连续输错 5 次自动锁定来源 IP 15 分钟防爆破</div>
+                  </div>
+
+                  <div class="form-item">
+                    <div class="form-label">
+                      <span>管理员登录账号</span>
+                      <span class="form-key">USERNAME</span>
+                    </div>
+                    <input type="text" class="input" id="auth_username" placeholder="admin" maxlength="64" autocomplete="off" />
+                    <div class="form-desc">长度 2 ~ 64 个字符，修改账号或密码后需重新登录</div>
+                  </div>
+
+                  <div class="form-item" id="item_auth_current_pwd">
+                    <div class="form-label">
+                      <span>当前登录密码 (校验身份必填) <span class="disabled-tip">· 当前未开启鉴权免填</span></span>
+                      <span class="form-key">CURRENT_PASSWORD</span>
+                    </div>
+                    <div class="input-group">
+                      <input type="password" class="input" id="auth_current_password" placeholder="输入当前登录密码以确认修改" autocomplete="current-password" />
+                      <button type="button" class="btn btn-outline" onclick="togglePwd('auth_current_password', this)">显示</button>
+                    </div>
+                    <div class="form-desc">开启登录保护状态下，任何安全设置变更均需先验证当前密码</div>
+                  </div>
+
+                  <div class="form-item">
+                    <div class="form-label">
+                      <span>安全入口路径 (可选)</span>
+                      <span class="form-key">SAFE_PATH</span>
+                    </div>
+                    <div class="input-group">
+                      <input type="text" class="input" id="auth_safe_path" placeholder="留空关闭，例如 /mycf" autocomplete="off" oninput="updateSafePathPreview()" />
+                      <button type="button" class="btn btn-outline" onclick="document.getElementById('auth_safe_path').value='';updateSafePathPreview();">清空</button>
+                    </div>
+                    <div class="form-desc" id="safePathPreview">当前未设置安全入口，可直接通过根路径 / 或 /login 访问</div>
+                  </div>
+
+                  <div class="form-item">
+                    <div class="form-label">
+                      <span>新登录密码 (不修改请留空)</span>
+                      <span class="form-key">NEW_PASSWORD</span>
+                    </div>
+                    <div class="input-group">
+                      <input type="password" class="input" id="auth_new_password" placeholder="留空表示不修改密码 (至少 4 位)" autocomplete="new-password" />
+                      <button type="button" class="btn btn-outline" onclick="togglePwd('auth_new_password', this)">显示</button>
+                    </div>
+                  </div>
+
+                  <div class="form-item">
+                    <div class="form-label">
+                      <span>确认新登录密码</span>
+                      <span class="form-key">CONFIRM_PASSWORD</span>
+                    </div>
+                    <div class="input-group">
+                      <input type="password" class="input" id="auth_confirm_password" placeholder="再次输入新登录密码" autocomplete="new-password" />
+                      <button type="button" class="btn btn-outline" onclick="togglePwd('auth_confirm_password', this)">显示</button>
+                    </div>
+                  </div>
+
+                  <div class="form-item full-width">
+                    <div class="security-note-box">
+                      <div>• 设置<strong>安全入口路径</strong>（例如 <code>/mycf</code>）后，未携带入口凭证直接访问根路径 <code>/</code> 或 <code>/login</code> 将返回空白 <code>404 Not Found</code> 隐藏控制台，需先访问一次 <code>http://IP:9909/mycf</code> 激活浏览器入口。</div>
+                      <div>• 若忘记密码或安全入口路径，可在终端执行 <code>cloudfastddns -reset-auth</code>（自定义数据目录时加 <code>-data-dir &lt;目录&gt;</code>）一键热重置为默认 <code>admin / admin</code> 并清空安全入口，无需重启服务。</div>
+                    </div>
+                  </div>
+
+                  <div class="form-item full-width" style="display:flex;justify-content:flex-end;padding-top:4px;">
+                    <button type="submit" class="btn btn-primary" id="btnSaveAuth">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      保存面板安全设置
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
 
-      <div class="config-footer">
+      <div class="config-footer" id="configFooterBar">
         <span class="config-footer-note" id="configPathFooter">配置文件: config.conf</span>
         <button type="button" class="btn btn-primary btn-sm" id="btnSaveFooter" onclick="saveConfig()">
           保存当前配置
@@ -2224,19 +2446,32 @@
       "CFST_TLL", "CFST_TLR", "CFST_SL", "telegramBotToken",
       "telegramBotUserId", "Proxy_TG", "PushPlusToken", "ServerSendKey",
       "PushDeerPushKey", "CORPID", "SECRET", "AGENTID", "USERID",
-      "Proxy_WX", "Synology_Chat_URL", "MULTI_IP_NUM"
+      "Proxy_WX", "Synology_Chat_URL", "MULTI_IP_NUM",
+      "SWITCH_THRESHOLD", "KEEP_SPEED_MIN"
     ];
 
     const SEG_FIELDS = [
       "AUTO_RUN", "IP_ADDR", "IP_PR_IP", "IP_TO_HOSTS",
-      "CFST_STM", "MULTI_IP"
+      "CFST_STM", "MULTI_IP", "SMART_SWITCH"
     ];
 
     let currentConfig = { hostname: [] };
+    let activeTabId = "tab-basic";
+    let authState = { enabled: true, username: "admin", is_default: false, safe_path: "" };
+    let authFormEnabled = true;
     let autoScroll = true;
     let wasRunning = false;
     let latestLogs = [];
     let currentBestIp = "";
+
+    async function apiFetch(url, opts) {
+      const res = await fetch(url, opts);
+      if (res.status === 401 && !String(url).startsWith("/api/auth/")) {
+        window.location.replace("/login");
+        throw new Error("Unauthorized");
+      }
+      return res;
+    }
 
     const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
     const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -2293,11 +2528,44 @@
     }
 
     function switchTab(tabId, btnEl) {
+      activeTabId = tabId;
       document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
       const pane = document.getElementById(tabId);
       if (pane) pane.classList.add("active");
       if (btnEl) btnEl.classList.add("active");
+
+      const isSec = tabId === "tab-security";
+      const footerBar = document.getElementById("configFooterBar");
+      if (footerBar) footerBar.style.display = isSec ? "none" : "";
+      const saveLabel = document.getElementById("btnSaveLabel");
+      if (saveLabel) saveLabel.textContent = isSec ? "保存安全设置" : "保存配置";
+      const subEl = document.getElementById("configShellSubtitle");
+      if (subEl) {
+        subEl.textContent = isSec
+          ? "管理 Web 登录账号密码、防爆破鉴权开关与安全入口路径"
+          : "修改参数后点击“保存配置”，立即持久化到 config.conf 并更新定时调度";
+      }
+    }
+
+    function handleTopSave() {
+      if (activeTabId === "tab-security") {
+        saveAuthSettings();
+      } else {
+        saveConfig();
+      }
+    }
+
+    function jumpToSecurityTab() {
+      const btn = document.getElementById("tabBtnSecurity");
+      switchTab("tab-security", btn);
+      if (btn && btn.scrollIntoView) {
+        btn.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setTimeout(() => {
+        const curEl = document.getElementById("auth_current_password");
+        if (curEl && !curEl.disabled) curEl.focus();
+      }, 260);
     }
 
     function setSeg(field, value, skipConstraints) {
@@ -2346,6 +2614,11 @@
 
       // 5. MULTI_IP_NUM disabled unless MULTI_IP is true
       setDisabled("item_MULTI_IP_NUM", String(c.MULTI_IP) !== "true");
+
+      // 6. Smart IP switch threshold parameters
+      const smartMode = String(c.SMART_SWITCH || "0");
+      setDisabled("item_SWITCH_THRESHOLD", smartMode === "0");
+      setDisabled("item_KEEP_SPEED_MIN", smartMode !== "recheck");
     }
 
     function setInput(field, value) {
@@ -2479,9 +2752,20 @@
       bar.innerHTML = html;
     }
 
+    function normalizeSegValue(f, val) {
+      if (f === "IP_PR_IP" && val === "false") return "0";
+      if (f === "IP_PR_IP" && val === "true") return "1";
+      if (f === "SMART_SWITCH") {
+        if (val === "1" || val === "true") return "recheck";
+        if (val === "2") return "history";
+        if (!val || val === "false") return "0";
+      }
+      return val;
+    }
+
     async function loadConfig() {
       try {
-        const res = await fetch("/api/config");
+        const res = await apiFetch("/api/config");
         const json = await res.json();
         if (!json.ok) return;
         currentConfig = json.data || {};
@@ -2494,8 +2778,7 @@
 
         for (const f of SEG_FIELDS) {
           let val = currentConfig[f] !== undefined ? String(currentConfig[f]) : "";
-          if (f === "IP_PR_IP" && val === "false") val = "0";
-          if (f === "IP_PR_IP" && val === "true") val = "1";
+          val = normalizeSegValue(f, val);
           setSeg(f, val, true);
         }
 
@@ -2518,7 +2801,7 @@
         if (el) payload[f] = el.value.trim();
       }
       try {
-        const res = await fetch("/api/config", {
+        const res = await apiFetch("/api/config", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -2532,7 +2815,9 @@
               if (el && currentConfig[f] !== undefined) el.value = currentConfig[f];
             }
             for (const f of SEG_FIELDS) {
-              if (currentConfig[f] !== undefined) setSeg(f, String(currentConfig[f]), true);
+              if (currentConfig[f] !== undefined) {
+                setSeg(f, normalizeSegValue(f, String(currentConfig[f])), true);
+              }
             }
             renderHostnameTags();
             applyConstraints();
@@ -2546,6 +2831,7 @@
           return false;
         }
       } catch (e) {
+        if (e && e.message === "Unauthorized") return false;
         showToast("网络请求异常");
         return false;
       }
@@ -2555,29 +2841,31 @@
       const saved = await saveConfig();
       if (!saved) return;
       try {
-        const res = await fetch("/api/start", { method: "POST" });
+        const res = await apiFetch("/api/start", { method: "POST" });
         const json = await res.json();
         showToast(json.message || (json.ok ? "任务已开始运行" : "启动失败"));
         fetchLogsAndStatus();
       } catch (e) {
+        if (e && e.message === "Unauthorized") return;
         showToast("启动任务请求失败");
       }
     }
 
     async function stopTask() {
       try {
-        const res = await fetch("/api/stop", { method: "POST" });
+        const res = await apiFetch("/api/stop", { method: "POST" });
         const json = await res.json();
         showToast(json.message || (json.ok ? "已停止任务" : "操作失败"));
         fetchLogsAndStatus();
       } catch (e) {
+        if (e && e.message === "Unauthorized") return;
         showToast("停止任务请求失败");
       }
     }
 
     async function clearLogs() {
       try {
-        await fetch("/api/logs/clear", { method: "POST" });
+        await apiFetch("/api/logs/clear", { method: "POST" });
         latestLogs = [];
         window._lastRenderedLogsKey = "__CLEARED__";
         document.getElementById("logBox").innerHTML = `<span class="log-empty">日志已清空</span>`;
@@ -2697,7 +2985,7 @@
       if (line.includes("[停止]") || line.includes("跳过") || line.includes("[警告]")) {
         return `<div class="log-line log-warn">${esc}</div>`;
       }
-      if (line.includes(">>>") || line.includes("[测速进度]") || line.includes("测速完毕") || line.includes("正在更新")) {
+      if (line.includes(">>>") || line.includes("[测速进度]") || line.includes("[智能防抖]") || line.includes("测速完毕") || line.includes("正在更新")) {
         return `<div class="log-line log-info">${esc}</div>`;
       }
       return `<div class="log-line">${esc}</div>`;
@@ -2705,7 +2993,7 @@
 
     async function fetchLogsAndStatus() {
       try {
-        const res = await fetch("/api/logs");
+        const res = await apiFetch("/api/logs");
         const json = await res.json();
         if (!json.ok) return;
         const { lines, status } = json.data;
@@ -2752,7 +3040,7 @@
 
     async function fetchResults() {
       try {
-        const res = await fetch("/api/results");
+        const res = await apiFetch("/api/results");
         const json = await res.json();
         if (!json.ok) return;
         const { updated_at, items } = json.data;
@@ -2880,9 +3168,139 @@
       if (el) el.addEventListener("input", updateConfigDerivedUI);
     });
 
+    function setAuthEnabledSeg(enabled) {
+      authFormEnabled = !!enabled;
+      const group = document.getElementById("authEnabledGroup");
+      if (group) {
+        group.querySelectorAll(".seg-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-val") === String(authFormEnabled));
+        });
+      }
+    }
+
+    function updateSafePathPreview() {
+      const el = document.getElementById("auth_safe_path");
+      const preview = document.getElementById("safePathPreview");
+      if (!el || !preview) return;
+      let v = el.value.trim();
+      if (!v || v === "/") {
+        preview.textContent = "当前未设置安全入口，可直接通过根路径 / 或 /login 访问";
+        return;
+      }
+      if (!v.startsWith("/")) v = "/" + v;
+      v = v.replace(/\/+$/, "");
+      preview.textContent = `启用后请通过 ${window.location.origin}${v} 访问控制台（直接访问 / 将返回 404）`;
+    }
+
+    function renderAuthUI() {
+      const logoutBtn = document.getElementById("btnLogout");
+      if (logoutBtn) logoutBtn.style.display = authState.enabled ? "" : "none";
+
+      const banner = document.getElementById("defaultAuthBanner");
+      if (banner) banner.classList.toggle("show", !!(authState.enabled && authState.is_default));
+
+      const badge = document.getElementById("authStatusBadge");
+      if (badge) {
+        if (!authState.enabled) {
+          badge.textContent = "登录保护: 已关闭";
+          badge.className = "chip-key";
+        } else if (authState.is_default) {
+          badge.textContent = "默认密码 · 待修改";
+          badge.className = "chip-key chip-accent";
+        } else {
+          badge.textContent = authState.safe_path ? `已加固 · 入口 ${authState.safe_path}` : "登录保护: 已加固";
+          badge.className = "chip-key chip-success";
+        }
+      }
+
+      setAuthEnabledSeg(!!authState.enabled);
+      const userEl = document.getElementById("auth_username");
+      if (userEl) userEl.value = authState.username || "admin";
+      const safeEl = document.getElementById("auth_safe_path");
+      if (safeEl) safeEl.value = authState.safe_path || "";
+      setDisabled("item_auth_current_pwd", !authState.enabled);
+      updateSafePathPreview();
+    }
+
+    async function loadAuthStatus() {
+      try {
+        const res = await apiFetch("/api/auth/status");
+        const json = await res.json();
+        if (json.ok && json.data) {
+          authState = json.data;
+          renderAuthUI();
+        }
+      } catch (e) {}
+    }
+
+    async function saveAuthSettings() {
+      const username = (document.getElementById("auth_username").value || "").trim();
+      const currentPassword = document.getElementById("auth_current_password").value || "";
+      const newPassword = document.getElementById("auth_new_password").value || "";
+      const confirmPassword = document.getElementById("auth_confirm_password").value || "";
+      const safePath = (document.getElementById("auth_safe_path").value || "").trim();
+
+      if (authState.enabled && !currentPassword) {
+        showToast("请先输入当前登录密码以确认身份");
+        document.getElementById("auth_current_password").focus();
+        return;
+      }
+      if (newPassword && newPassword !== confirmPassword) {
+        showToast("两次输入的新密码不一致");
+        document.getElementById("auth_confirm_password").focus();
+        return;
+      }
+
+      const btn = document.getElementById("btnSaveAuth");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            enabled: authFormEnabled,
+            username: username,
+            current_password: currentPassword,
+            new_password: newPassword,
+            safe_path: safePath
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast(json.message || "保存安全设置失败");
+          return;
+        }
+
+        document.getElementById("auth_current_password").value = "";
+        document.getElementById("auth_new_password").value = "";
+        document.getElementById("auth_confirm_password").value = "";
+
+        const data = json.data || {};
+        showToast(json.message || "安全设置已更新");
+        if (data.require_relogin) {
+          const target = data.safe_path ? data.safe_path : "/login";
+          setTimeout(() => window.location.replace(target), 700);
+          return;
+        }
+        await loadAuthStatus();
+      } catch (e) {
+        showToast("保存安全设置请求异常");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function logoutWeb() {
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } catch (e) {}
+      window.location.replace("/login");
+    }
+
     // Initialize
     renderSignalMeter(0, "等待测速结果");
     initTheme();
+    loadAuthStatus();
     loadConfig();
     fetchLogsAndStatus();
     fetchResults();

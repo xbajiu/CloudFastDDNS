@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Styled after the modern luci-app-lucky v3 layout while preserving the
- * active LuCI theme's colors and light/dark mode. */
+/* Preserves the active LuCI theme's colors and light/dark mode. */
 .cfd-page {
 	--cfd-line: rgba(128, 128, 128, .24);
 	--cfd-soft: rgba(128, 128, 128, .07);

@@ -44,7 +44,8 @@ type cfZone struct {
 	Name string `json:"name"`
 }
 
-type cfRecord struct {
+// Record represents a Cloudflare DNS record entry.
+type Record struct {
 	ID      string `json:"id"`
 	Type    string `json:"type"`
 	Name    string `json:"name"`
@@ -66,7 +67,7 @@ type cfZoneDetailResponse struct {
 type cfRecordsResponse struct {
 	Success bool         `json:"success"`
 	Errors  []cfAPIError `json:"errors"`
-	Result  []cfRecord   `json:"result"`
+	Result  []Record     `json:"result"`
 }
 
 type cfBasicResponse struct {
@@ -265,6 +266,27 @@ func (c *CloudflareClient) VerifyAccount(ctx context.Context, firstDomain string
 	return nil
 }
 
+// ListRecords queries existing A and AAAA DNS records for fullname within zoneID.
+func (c *CloudflareClient) ListRecords(ctx context.Context, zoneID, fullname string) ([]Record, error) {
+	listURL := fmt.Sprintf("%s/zones/%s/dns_records?name=%s&per_page=100",
+		c.baseURL(), url.PathEscape(zoneID), url.QueryEscape(fullname))
+
+	var resp cfRecordsResponse
+	if err := c.doJSON(ctx, http.MethodGet, listURL, nil, &resp); err != nil {
+		return nil, err
+	}
+	if !resp.Success {
+		return nil, fmt.Errorf("%s", firstCFError(resp.Errors, "查询 DNS 记录失败"))
+	}
+	var targets []Record
+	for _, r := range resp.Result {
+		if r.Type == "A" || r.Type == "AAAA" {
+			targets = append(targets, r)
+		}
+	}
+	return targets, nil
+}
+
 // DeleteOldRecords removes existing A and AAAA DNS records for fullname within zoneID.
 func (c *CloudflareClient) DeleteOldRecords(ctx context.Context, zoneID, fullname string, logInform func(string)) {
 	log := func(s string) {
@@ -274,20 +296,10 @@ func (c *CloudflareClient) DeleteOldRecords(ctx context.Context, zoneID, fullnam
 	}
 
 	log(fmt.Sprintf("正在获取并清理域名 [%s] 的旧 DNS 解析记录...", fullname))
-	listURL := fmt.Sprintf("%s/zones/%s/dns_records?name=%s&per_page=100",
-		c.baseURL(), url.PathEscape(zoneID), url.QueryEscape(fullname))
-
-	var resp cfRecordsResponse
-	if err := c.doJSON(ctx, http.MethodGet, listURL, nil, &resp); err != nil || !resp.Success {
+	targets, err := c.ListRecords(ctx, zoneID, fullname)
+	if err != nil {
 		log("  - [提示] 查询旧 DNS 记录超时或失败，直接写入新优选记录")
 		return
-	}
-
-	var targets []cfRecord
-	for _, r := range resp.Result {
-		if r.Type == "A" || r.Type == "AAAA" {
-			targets = append(targets, r)
-		}
 	}
 	if len(targets) == 0 {
 		log(fmt.Sprintf("  - 域名 [%s] 当前无旧 A/AAAA 记录，直接添加新解析", fullname))
