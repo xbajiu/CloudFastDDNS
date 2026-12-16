@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · CloudFastDDNS 控制台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-24 -66 493 493'%3E%3Cstyle%3Epath%7Bfill:%2318181b%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23f4f4f5%7D%7D%3C/style%3E%3Cpath d='M170.3 128.8 A57 57 0 1 1 160.6 80.8 L238 184 A115 115 0 0 0 301.6 226.4 L246 282 L246 359 L395.4 209.6 A115 115 0 1 0 235.7 49.2 L274.7 101.2 A57 57 0 1 1 284.4 149.2 L207 46 A115 115 0 1 0 209.3 180.8 Z'/%3E%3C/svg%3E" />
+  <style>
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #f4f5f7;
+      --bg-shell: #eaecf0;
+      --bg-card: #ffffff;
+      --bg-sunken: #f4f5f7;
+      --bg-hover: #f4f4f5;
+
+      --border: rgba(24, 24, 27, 0.08);
+      --border-strong: rgba(24, 24, 27, 0.14);
+      --hairline: rgba(24, 24, 27, 0.06);
+
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-tertiary: #71717a;
+
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-gold: #f59e0b;
+      --accent-surface: rgba(234, 88, 12, 0.10);
+      --accent-border: rgba(234, 88, 12, 0.30);
+      --accent-text: #c2410c;
+      --accent-contrast: #ffffff;
+      --accent-glow: rgba(249, 115, 22, 0.24);
+      --ring: rgba(234, 88, 12, 0.28);
+
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.10);
+      --danger-border: rgba(220, 38, 38, 0.26);
+      --danger-text: #b91c1c;
+
+      --logo-color: #18181b;
+      --ambient-glow: radial-gradient(640px circle at 50% 0%, rgba(234, 88, 12, 0.09), transparent 70%);
+      --shadow-shell: 0 12px 36px -14px rgba(24, 24, 27, 0.08);
+      --shadow-card: 0 2px 10px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #09090b;
+      --bg-shell: #121214;
+      --bg-card: #1c1c1f;
+      --bg-sunken: #0d0d10;
+      --bg-hover: #27272a;
+
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --hairline: rgba(255, 255, 255, 0.07);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+
+      --accent: #ff7700;
+      --accent-hover: #ff8f26;
+      --accent-gold: #facc15;
+      --accent-surface: rgba(255, 119, 0, 0.15);
+      --accent-border: rgba(255, 119, 0, 0.40);
+      --accent-text: #ffaa47;
+      --accent-contrast: #121214;
+      --accent-glow: rgba(255, 119, 0, 0.34);
+      --ring: rgba(255, 119, 0, 0.42);
+
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.34);
+      --danger-text: #f87171;
+
+      --logo-color: #f4f4f5;
+      --ambient-glow: radial-gradient(680px circle at 50% 0%, rgba(255, 119, 0, 0.14), transparent 72%);
+      --shadow-shell: 0 20px 56px -16px rgba(0, 0, 0, 0.72);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.theme-flip *,
+    html.theme-flip *::before,
+    html.theme-flip *::after {
+      transition-property: none !important;
+      animation: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image: var(--ambient-glow);
+      background-repeat: no-repeat;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      padding: 18px 22px 0;
+    }
+
+    .btn-theme {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .btn-theme:hover {
+      background: var(--bg-hover);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+
+    .btn-theme svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .center-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 28px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 432px;
+      background: var(--bg-shell);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow-shell);
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 26px 24px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent), transparent 88%);
+      opacity: 0.9;
+    }
+
+    .brand-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .logo-wrap {
+      color: var(--logo-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrap .logo {
+      height: 40px;
+      width: auto;
+      overflow: visible;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    :root[data-theme="dark"] .brand-title {
+      background-image: linear-gradient(135deg, #facc15 0%, #ff7700 35%, #fb923c 68%, #ea580c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--accent-surface);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    .brand-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .brand-desc {
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    .alert-box {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .alert-box.show {
+      display: flex;
+      animation: shake 260ms ease;
+    }
+
+    .alert-box svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      color: var(--text-tertiary);
+      pointer-events: none;
+    }
+
+    .input {
+      width: 100%;
+      height: 42px;
+      padding: 0 40px 0 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sunken);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    .input:focus {
+      outline: none;
+      background: var(--bg-card);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .pwd-toggle {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-tertiary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+
+    .pwd-toggle:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .pwd-toggle svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .rescue-tip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .btn-submit {
+      margin-top: 4px;
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px -2px var(--accent-glow);
+      transition: all 150ms ease;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 6px 20px -2px var(--accent-glow);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .login-help {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    .login-help code {
+      font-family: var(--font-mono);
+      background: var(--bg-sunken);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .login-footer {
+      padding: 14px 16px 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .login-footer a {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .login-footer a:hover {
+      color: var(--accent-text);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .login-shell {
+        padding: 12px;
+        border-radius: 20px;
+      }
+      .login-card {
+        padding: 22px 18px 20px;
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var o = localStorage.getItem("cfddns_theme_override");
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", o || (dark ? "dark" : "light"));
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="top-controls">
+    <button type="button" class="btn-theme" id="btnTheme" onclick="toggleTheme()" title="切换白天/夜晚模式" aria-label="切换主题">
+      <span id="themeIcon"></span>
+    </button>
+  </div>
+
+  <main class="center-stage">
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="brand-head">
+          <div class="logo-wrap" aria-hidden="true">
+            <svg class="logo" viewBox="-16 -16 477 394" xmlns="http://www.w3.org/2000/svg">
+              <path fill="currentColor" d="M170.3 128.8 A57 57 0 1 1 160.6 80.8 L238 184 A115 115 0 0 0 301.6 226.4 L246 282 L246 359 L395.4 209.6 A115 115 0 1 0 235.7 49.2 L274.7 101.2 A57 57 0 1 1 284.4 149.2 L207 46 A115 115 0 1 0 209.3 180.8 Z"/>
+            </svg>
+          </div>
+          <h1 class="brand-title">CloudFastDDNS</h1>
+          <span class="brand-badge">
+            <span class="brand-badge-dot"></span>
+            Web 控制台身份验证
+          </span>
+          <p class="brand-desc">Cloudflare 优选 IP 与自动 DDNS 管理面板</p>
+        </div>
+
+        <div class="alert-box" id="errorBox" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span id="errorText"></span>
+        </div>
+
+        <form class="form-stack" id="loginForm" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label class="field-label" for="username">管理员账号</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <input type="text" class="input" id="username" name="username" autocomplete="username" placeholder="请输入账号" required autofocus />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="password">登录密码</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input type="password" class="input" id="password" name="password" autocomplete="current-password" placeholder="请输入密码" required />
+              <button type="button" class="pwd-toggle" id="btnPwdToggle" onclick="togglePwd()" title="显示/隐藏密码" aria-label="显示或隐藏密码"></button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <label class="check-label">
+              <input type="checkbox" id="rememberMe" checked />
+              <span>7 天内免登录</span>
+            </label>
+            <span class="rescue-tip">防爆破保护已启用</span>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnSubmit">
+            <span id="btnSubmitText">登录控制台</span>
+          </button>
+        </form>
+
+        <div class="login-help">
+          忘记密码或被锁定？可在终端执行 <code>cloudfastddns -reset-auth</code> 一键重置
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="login-footer">
+    Powered by <a href="https://github.com/xbajiu/CloudFastDDNS" target="_blank" rel="noopener noreferrer">CloudFastDDNS</a> · SpeedTest by <a href="https://github.com/XIU2/CloudflareSpeedTest" target="_blank" rel="noopener noreferrer">CloudflareSpeedTest</a>
+  </footer>
+
+  <script>
+    const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+    function systemTheme() {
+      return darkMQ && darkMQ.matches ? "dark" : "light";
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const iconEl = document.getElementById("themeIcon");
+      if (iconEl) iconEl.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
+    }
+
+    function initTheme() {
+      let override = null;
+      try { override = localStorage.getItem("cfddns_theme_override"); } catch (e) {}
+      applyTheme(override || systemTheme());
+      if (darkMQ) {
+        const onChange = () => {
+          try { localStorage.removeItem("cfddns_theme_override"); } catch (e) {}
+          applyTheme(systemTheme());
+        };
+        if (darkMQ.addEventListener) darkMQ.addEventListener("change", onChange);
+        else if (darkMQ.addListener) darkMQ.addListener(onChange);
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const curr = root.getAttribute("data-theme") || "light";
+      const next = curr === "dark" ? "light" : "dark";
+      root.classList.add("theme-flip");
+      try {
+        if (next === systemTheme()) localStorage.removeItem("cfddns_theme_override");
+        else localStorage.setItem("cfddns_theme_override", next);
+      } catch (e) {}
+      applyTheme(next);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => root.classList.remove("theme-flip"));
+      });
+    }
+
+    function togglePwd() {
+      const el = document.getElementById("password");
+      const btn = document.getElementById("btnPwdToggle");
+      const show = el.type === "password";
+      el.type = show ? "text" : "password";
+      btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      const txt = document.getElementById("errorText");
+      txt.textContent = msg;
+      box.classList.remove("show");
+      void box.offsetWidth;
+      box.classList.add("show");
+    }
+
+    async function handleLogin(ev) {
+      ev.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const remember = document.getElementById("rememberMe").checked;
+      const btn = document.getElementById("btnSubmit");
+      const btnText = document.getElementById("btnSubmitText");
+
+      if (!username || !password) {
+        showError("请输入账号和密码");
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.textContent = "正在验证...";
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password, remember })
+        });
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          window.location.replace("/");
+          return;
+        }
+        showError(json.message || "登录验证失败");
+      } catch (e) {
+        showError("网络请求失败，请检查服务是否正常运行");
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = "登录控制台";
+      }
+    }
+
+    initTheme();
+    document.getElementById("btnPwdToggle").innerHTML = EYE_OPEN_SVG;
+  </script>
+</body>
+</html>

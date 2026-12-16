@@ -4,13 +4,13 @@ FROM --platform=$BUILDPLATFORM golang:1.22-alpine AS builder
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
-ARG VERSION=v3.0.2
+ARG VERSION=v3.1.0
 
 WORKDIR /src
 COPY go.mod assets.go ./
 COPY config.conf ./
 COPY cf_ddns/ip.txt cf_ddns/ipv6.txt ./cf_ddns/
-COPY web/static/index.html ./web/static/
+COPY web/static/ ./web/static/
 COPY cmd/ ./cmd/
 COPY internal/ ./internal/
 

@@ -20,6 +20,9 @@ type Config struct {
 	IP_ADDR           string   `json:"IP_ADDR"`
 	IP_PR_IP          string   `json:"IP_PR_IP"`
 	IP_TO_HOSTS       string   `json:"IP_TO_HOSTS"`
+	SMART_SWITCH      string   `json:"SMART_SWITCH"`
+	SWITCH_THRESHOLD  string   `json:"SWITCH_THRESHOLD"`
+	KEEP_SPEED_MIN    string   `json:"KEEP_SPEED_MIN"`
 	Hostname          []string `json:"hostname"`
 	XEmail            string   `json:"x_email"`
 	APIKey            string   `json:"api_key"`
@@ -66,9 +69,12 @@ func Default() Config {
 		AUTO_RUN:     "true",
 		TIMING:       "0 */6 * * *",
 		IP_ADDR:      "ipv4",
-		IP_PR_IP:     "0",
-		IP_TO_HOSTS:  "false",
-		Hostname:     []string{},
+		IP_PR_IP:         "0",
+		IP_TO_HOSTS:      "false",
+		SMART_SWITCH:     "0",
+		SWITCH_THRESHOLD: "20",
+		KEEP_SPEED_MIN:   "0",
+		Hostname:         []string{},
 		MULTI_IP:     "false",
 		MULTI_IP_NUM: "3",
 		CFST_URL:     "https://cf.xiu2.xyz/url",
@@ -246,6 +252,12 @@ func setKey(cfg *Config, k, v string) {
 		cfg.IP_PR_IP = v
 	case "IP_TO_HOSTS":
 		cfg.IP_TO_HOSTS = v
+	case "SMART_SWITCH":
+		cfg.SMART_SWITCH = normalizeSmartSwitch(v)
+	case "SWITCH_THRESHOLD":
+		cfg.SWITCH_THRESHOLD = v
+	case "KEEP_SPEED_MIN":
+		cfg.KEEP_SPEED_MIN = v
 	case "x_email":
 		cfg.XEmail = v
 	case "api_key":
@@ -323,6 +335,13 @@ func applyRequiredDefaults(cfg *Config) {
 	}
 	if cfg.IP_TO_HOSTS == "" {
 		cfg.IP_TO_HOSTS = def.IP_TO_HOSTS
+	}
+	cfg.SMART_SWITCH = normalizeSmartSwitch(cfg.SMART_SWITCH)
+	if cfg.SWITCH_THRESHOLD == "" {
+		cfg.SWITCH_THRESHOLD = def.SWITCH_THRESHOLD
+	}
+	if cfg.KEEP_SPEED_MIN == "" {
+		cfg.KEEP_SPEED_MIN = def.KEEP_SPEED_MIN
 	}
 	if cfg.MULTI_IP == "" {
 		cfg.MULTI_IP = def.MULTI_IP
@@ -429,6 +448,17 @@ func sanitizeHostnames(items []string) []string {
 	return out
 }
 
+func normalizeSmartSwitch(v string) string {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "1", "true", "recheck":
+		return "recheck"
+	case "2", "history":
+		return "history"
+	default:
+		return "0"
+	}
+}
+
 func rawOrDefault(val, def string) string {
 	cleaned := unsafeRawChars.ReplaceAllString(strings.TrimSpace(val), "")
 	if cleaned == "" {
@@ -456,6 +486,9 @@ func Save(configPath string, cfg Config) (Config, error) {
 	cfg.IP_ADDR = rawOrDefault(cfg.IP_ADDR, def.IP_ADDR)
 	cfg.IP_PR_IP = rawOrDefault(cfg.IP_PR_IP, def.IP_PR_IP)
 	cfg.IP_TO_HOSTS = rawOrDefault(cfg.IP_TO_HOSTS, def.IP_TO_HOSTS)
+	cfg.SMART_SWITCH = normalizeSmartSwitch(cfg.SMART_SWITCH)
+	cfg.SWITCH_THRESHOLD = rawOrDefault(cfg.SWITCH_THRESHOLD, def.SWITCH_THRESHOLD)
+	cfg.KEEP_SPEED_MIN = rawOrDefault(cfg.KEEP_SPEED_MIN, def.KEEP_SPEED_MIN)
 	cfg.MULTI_IP = rawOrDefault(cfg.MULTI_IP, def.MULTI_IP)
 	cfg.MULTI_IP_NUM = rawOrDefault(cfg.MULTI_IP_NUM, def.MULTI_IP_NUM)
 	cfg.CFST_TP = rawOrDefault(cfg.CFST_TP, def.CFST_TP)
@@ -521,6 +554,15 @@ func Save(configPath string, cfg Config) (Config, error) {
 		"",
 		"# --是否同步更新到hosts-- (true or false)",
 		fmt.Sprintf("IP_TO_HOSTS=%s", cfg.IP_TO_HOSTS),
+		"",
+		"# --智能防抖切 IP 模式-- (0=关闭每次必更，recheck=现役IP实测复检，history=历史测速对比)",
+		fmt.Sprintf("SMART_SWITCH=%s", cfg.SMART_SWITCH),
+		"",
+		"# --切换触发速度提升阈值(%)-- (新优选速度需比现役/历史基准快出该百分比才改解析)",
+		fmt.Sprintf("SWITCH_THRESHOLD=%s", cfg.SWITCH_THRESHOLD),
+		"",
+		"# --现役达标免全量测速保底速度(MB/s)-- (仅 recheck 模式生效，0=不跳过全量测速)",
+		fmt.Sprintf("KEEP_SPEED_MIN=%s", cfg.KEEP_SPEED_MIN),
 		"",
 		"# --填写需要DDNS的完整域名--",
 		fmt.Sprintf("hostname=(%s)", hostsStr),

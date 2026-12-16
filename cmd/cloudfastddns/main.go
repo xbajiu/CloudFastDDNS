@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/xbajiu/CloudFastDDNS/internal/auth"
 	"github.com/xbajiu/CloudFastDDNS/internal/cfst"
 	"github.com/xbajiu/CloudFastDDNS/internal/config"
 	"github.com/xbajiu/CloudFastDDNS/internal/engine"
@@ -50,6 +51,7 @@ func main() {
 		dataDirFlag string
 		runOnce     bool
 		initOnly    bool
+		resetAuth   bool
 		showVersion bool
 	)
 
@@ -58,6 +60,7 @@ func main() {
 	flag.StringVar(&dataDirFlag, "data-dir", "", "配置、日志与 cfst 数据存储目录 (默认自动解析)")
 	flag.BoolVar(&runOnce, "run-once", false, "执行一次优选与 DDNS 更新后直接退出")
 	flag.BoolVar(&initOnly, "init-only", false, "仅初始化配置文件并下载 cfst 后退出")
+	flag.BoolVar(&resetAuth, "reset-auth", false, "重置 Web 登录账号密码为默认值 (admin/admin)，清空安全入口并解除锁定")
 	flag.BoolVar(&showVersion, "version", false, "显示版本信息")
 	flag.Parse()
 
@@ -71,6 +74,16 @@ func main() {
 	if err := config.EnsureFiles(dataDir); err != nil {
 		fmt.Fprintf(os.Stderr, "[错误] 初始化数据目录失败: %v\n", err)
 		os.Exit(1)
+	}
+
+	if resetAuth {
+		if err := auth.ResetToDefault(dataDir); err != nil {
+			fmt.Fprintf(os.Stderr, "[错误] 重置 Web 登录鉴权失败: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("[CloudFastDDNS] Web 登录鉴权已重置为默认账号: admin / 默认密码: admin（安全入口已清空，IP 锁定已解除）\n")
+		fmt.Printf("[CloudFastDDNS] 鉴权配置文件: %s\n", auth.AuthFilePath(dataDir))
+		return
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -96,19 +109,33 @@ func main() {
 		return
 	}
 
+	authMgr, err := auth.NewManager(dataDir)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[错误] 初始化 Web 登录鉴权失败: %v\n", err)
+		os.Exit(1)
+	}
+
 	eng.StartScheduler(ctx)
 	eng.InitOnStartupAsync()
 
 	addr := net.JoinHostPort(host, strconv.Itoa(port))
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           web.NewHandler(eng),
+		Handler:           web.NewHandlerWithAuth(eng, authMgr),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	fmt.Printf("[CloudFastDDNS] %s (%s/%s) 已启动\n", Version, runtime.GOOS, runtime.GOARCH)
 	fmt.Printf("[CloudFastDDNS] Web 控制台: http://%s\n", displayAddr(host, port))
 	fmt.Printf("[CloudFastDDNS] 数据与配置目录: %s\n", dataDir)
+	if st := authMgr.Status(); st.Enabled {
+		if st.IsDefault {
+			fmt.Println("[CloudFastDDNS] Web 登录保护已开启 (默认账号: admin / 默认密码: admin，请登录后及时修改)")
+		}
+		if st.SafePath != "" {
+			fmt.Printf("[CloudFastDDNS] 安全入口已启用，请通过路径 %s 访问控制台\n", st.SafePath)
+		}
+	}
 
 	errCh := make(chan error, 1)
 	go func() {

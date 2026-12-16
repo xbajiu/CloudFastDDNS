@@ -18,6 +18,9 @@ func TestSaveAndLoadRoundTrip(t *testing.T) {
 	cfg.XEmail = "user@example.com"
 	cfg.APIKey = `key$with"quote\and` + "`tick"
 	cfg.IP_TO_HOSTS = "true"
+	cfg.SMART_SWITCH = "1"
+	cfg.SWITCH_THRESHOLD = "25"
+	cfg.KEEP_SPEED_MIN = "12.5"
 	cfg.TIMING = "30 3 * * *"
 
 	saved, err := Save(cfgPath, cfg)
@@ -40,6 +43,9 @@ func TestSaveAndLoadRoundTrip(t *testing.T) {
 	}
 	if loaded.IP_TO_HOSTS != "true" {
 		t.Errorf("IP_TO_HOSTS = %q, want true", loaded.IP_TO_HOSTS)
+	}
+	if loaded.SMART_SWITCH != "recheck" || loaded.SWITCH_THRESHOLD != "25" || loaded.KEEP_SPEED_MIN != "12.5" {
+		t.Errorf("smart switch roundtrip mismatch: mode=%q thresh=%q keep=%q", loaded.SMART_SWITCH, loaded.SWITCH_THRESHOLD, loaded.KEEP_SPEED_MIN)
 	}
 	if len(loaded.Hostname) != 2 || loaded.Hostname[0] != "cdn.example.com" || loaded.Hostname[1] != "sub.example.org" {
 		t.Errorf("Hostname = %v", loaded.Hostname)
@@ -78,6 +84,9 @@ IP_TO_HOSTS=true # enable hosts
 	}
 	if loaded.IP_TO_HOSTS != "true" {
 		t.Errorf("IP_TO_HOSTS = %q, want true", loaded.IP_TO_HOSTS)
+	}
+	if loaded.SMART_SWITCH != "0" || loaded.SWITCH_THRESHOLD != "20" || loaded.KEEP_SPEED_MIN != "0" {
+		t.Errorf("expected smart switch defaults on legacy config, got mode=%q thresh=%q keep=%q", loaded.SMART_SWITCH, loaded.SWITCH_THRESHOLD, loaded.KEEP_SPEED_MIN)
 	}
 }
 

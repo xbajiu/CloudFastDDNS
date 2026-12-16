@@ -21,3 +21,8 @@ var DefaultIPv6List string
 //
 //go:embed web/static/index.html
 var IndexHTML []byte
+
+// LoginHTML holds the embedded standalone Web login page HTML.
+//
+//go:embed web/static/login.html
+var LoginHTML []byte
