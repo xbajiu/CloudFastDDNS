@@ -10,7 +10,7 @@
 > 📌 **分支说明**：
 > - `openwrt`（当前）：OpenWrt 核心包（[cloudfastddns](cloudfastddns)）与现代 JS LuCI 界面（[luci-app-cloudfastddns](luci-app-cloudfastddns)，已内置简体中文语言包）
 > - [`main`](https://github.com/xbajiu/CloudFastDDNS/tree/main)：全平台源码与统一 **[Releases](../../releases)** 发布（Windows / Linux / OpenWrt `.ipk` & `.apk`）
-> - [`docker`](https://github.com/xbajiu/CloudFastDDNS/tree/docker)：Docker 容器镜像（`xbajiu/cfstddns`）
+> - [`docker`](https://github.com/xbajiu/CloudFastDDNS/tree/docker)：Docker 容器镜像（`xbajiu/cloudfastddns`）
 
 
 ---
