@@ -8,8 +8,8 @@
 </h1>
 
 > 📌 **分支说明**：
-> - `docker`（当前）：多架构 Docker 容器版（`xbajiu/cfstddns`，`linux/amd64`、`linux/arm64`、`linux/arm/v7`）
-> - [`main`](https://github.com/xbajiu/CloudFastDDNS/tree/main)：全平台源码与统一 **[Releases](../../releases)** 发布（Windows / Linux / OpenWrt `.ipk` & `.apk`）
+> - `docker`（当前）：多架构 Docker 容器版（`xbajiu/cloudfastddns`，`linux/amd64`、`linux/arm64`、`linux/arm/v7`）
+> - [`main`](https://github.com/xbajiu/CloudFastDDNS/tree/main)：全平台源码与统一 **[Releases](https://github.com/xbajiu/CloudFastDDNS/releases)** 发布（Windows / Linux / OpenWrt `.ipk` & `.apk`）
 > - [`openwrt`](https://github.com/xbajiu/CloudFastDDNS/tree/openwrt)：OpenWrt 原生安装包与现代 JS LuCI 界面（`luci-app-cloudfastddns`）
 
 
@@ -28,7 +28,7 @@ docker run -d \
   -e TZ=Asia/Shanghai \
   -e PORT=9909 \
   -e DATA_DIR=/opt/cloudfastddns \
-  xbajiu/cfstddns:latest
+  xbajiu/cloudfastddns:latest
 ```
 
 ### 使用 Docker Compose 从源码构建
@@ -39,7 +39,7 @@ cd CloudFastDDNS
 docker compose up -d --build
 ```
 
-启动后浏览器打开 `http://<服务器IP>:9909` 完成配置与测速即可。
+启动后浏览器打开 `http://<服务器IP>:9909` 完成配置与测速即可（初始默认登录账号与密码均为 `admin`）。
 
 ---
 

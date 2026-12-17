@@ -1,7 +1,7 @@
 services:
   cloudfastddns:
     build: .
-    image: xbajiu/cfstddns:latest
+    image: xbajiu/cloudfastddns:latest
     container_name: cloudfastddns
     restart: unless-stopped
     network_mode: "bridge"

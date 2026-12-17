@@ -4,8 +4,6 @@ on:
   push:
     branches: [ "docker" ]
     tags: [ "v*" ]
-    paths-ignore:
-      - "README.md"
   workflow_dispatch:
 
 concurrency:
@@ -14,7 +12,7 @@ concurrency:
 
 env:
   REGISTRY: docker.io
-  IMAGE_NAME: xbajiu/cfstddns
+  IMAGE_NAME: xbajiu/cloudfastddns
 
 jobs:
   test:
@@ -82,3 +80,28 @@ jobs:
             VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Prepare Docker Hub README
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          text = pathlib.Path("README.md").read_text(encoding="utf-8")
+          text = re.sub(
+              r"<h1>[\s\S]*?<picture>[\s\S]*?</picture>\s*(?:&nbsp;|\s)*([^<\n]+)\s*</h1>",
+              r"# \1",
+              text,
+              count=1,
+          )
+          text = text.replace("](../../releases)", "](https://github.com/xbajiu/CloudFastDDNS/releases)")
+          pathlib.Path("/tmp/DOCKERHUB_README.md").write_text(text.strip() + "\n", encoding="utf-8")
+          PY
+
+      - name: Sync README to Docker Hub
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+          repository: ${{ env.IMAGE_NAME }}
+          short-description: "CloudFastDDNS - Go CloudflareSpeedTest DDNS with Web Console (9909), Auth & Smart IP Switch"
+          readme-filepath: /tmp/DOCKERHUB_README.md
